@@ -1,0 +1,12 @@
+# Data and run artefacts are not versioned (raw data ~7 GB, checkpoints ~550 MB each)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/processed/manifests/
+data/processed/manifests/*
+outputs/runs/*
+!**/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

@@ -1,0 +1,11 @@
+# Pin exact versions once the environment is resolved (REPLICATION_PLAN.md section 7, Environment).
+torch
+torchvision
+numpy
+pandas
+scikit-learn
+scipy
+matplotlib
+pillow
+pyyaml
+tqdm
