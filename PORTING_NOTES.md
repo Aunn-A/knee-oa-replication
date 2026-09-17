@@ -17,7 +17,7 @@ To restore the exact reference: `git submodule update --init external/GradingKne
 
 ## Changes
 
-Stage 3 port (Stage 3a: dataset/loader, model builder, ordinal loss, confusion-matrix metrics). No training code yet.
+Stage 3 port: dataset/loader, model builder, ordinal loss, confusion-matrix metrics (P1–P11), shipped-checkpoint loading (P12), training loop (P13–P23). No training run has been started.
 Paths on the left are under `external/GradingKneeOA/ClsKL/`. Verified by `tests/` (51 tests, all passing).
 
 | # | Ported file | Original (file:line) | Original line | Replacement | Reason |
@@ -67,9 +67,29 @@ Paths on the left are under `external/GradingKneeOA/ClsKL/`. Verified by `tests/
 - `utils/loader.py:16`: `ColorJitter(saturation=0.3, hue=0.3)` acts on RGB-replicated greyscale, where saturation and hue changes have no visible effect `[INF]`. Kept; this is the method.
 - torchvision's `ColorJitter` implementation differs between the authors' version (~0.2) and 0.29. That is version drift, not a code change, and it cannot be avoided.
 
-### Deferred to the training-engine port (not yet ported)
+### Training loop port (`src/train/train.py`, `src/train/schedule.py`)
 
-`utils/train_eng.py:10-12` implicit relative imports (Python 2); `:7,52` `Variable`; `:71-72` `.cpu().tolist()` on 0-dim tensors → `.item()`; `:84` `torch.save(model.cpu(), …)` whole-module pickle → `state_dict()`; `utils/torch_util.py` `LRScheduler`; wiring `seed_everything` into `train/train_kl.py`.
+Ported from `train/train_kl.py` and `utils/train_eng.py`, `utils/torch_util.py`. Unchanged: argparse options and defaults (12 epochs / batch 32; the paper's `train_kl.sh` uses 16 / 24, D3), `SGD(lr, momentum=0.9, weight_decay)` plus the Adam/RMSprop branches, `LRScheduler` arithmetic, train-then-val phases, `outputs[0]` for tuple outputs, `CrossEntropyLoss` if `wloss == False` else `weighted_loss`, and best checkpoint chosen on `val` accuracy `>=` best (ties go to the later epoch). Tests: `tests/test_train.py` (6 tests; synthetic 224×224 images and a tiny stand-in model, no VGG-19 and no real data).
+
+| # | Ported file | Original (file:line) | Original line | Replacement | Reason |
+|---|---|---|---|---|---|
+| P13 | `src/train/train.py` | `train/train_kl.py:44-45` | `import torch.backends.cudnn as cudnn` / `cudnn.benchmark = True` | `seed_everything(args.seed)` (P7) before data loading; `--seed` is **required** | Explicit seeding and cuDNN determinism; **the original had neither** (D6). Tested: the same seed reproduces `log.csv` and final weights exactly on CPU. |
+| P14 | `src/train/train.py` | `utils/train_eng.py:62`; `utils/loss_util.py:20-24` | `loss = weighted_loss(outputs, labels, args)` (matrix hard-coded to wm02) | `--matrix {wm01..wm04}`, required when `--wloss` is non-zero; `weighted_loss(outputs, labels, args.matrix)` | Avoids silently training wm02 when the paper used wm04 (D2). |
+| P15 | `src/train/train.py` | `train/train_kl.py:43,56`; `utils/train_eng.py:52,86` | `os.environ["CUDA_VISIBLE_DEVICES"] = str(args.cuda_id)`; `model.cuda()`; `Variable(inputs.cuda())` | `--device auto` (CUDA, else MPS, else CPU); `model.to(device)`, `inputs.to(device)`; `--cuda_id` kept but unused | Runs on this Apple-Silicon machine (MPS, no CUDA) and on CUDA hosts. `Variable` is a no-op since PyTorch 0.4 (REPLICATION_PLAN §3). |
+| P16 | `src/train/train.py` | `train/train_kl.py:28-29` | `--data_dir '../../data/ClsKLData/kneeKL224'`, `--model_dir '../../data/ClsKLData/models/cmpLoss'` | `--data_dir data/interim/kneeKL224`; `--model_dir` kept but unused; `--run_root outputs/runs` | Repository layout (REPLICATION_PLAN §7). |
+| P17 | `src/train/train.py` | `utils/train_eng.py:17-20` | `best_model_path = os.path.join(args.model_dir, args.best_model_name, str(args.session))`; `shutil.rmtree(best_model_path)` if it exists | `outputs/runs/<config_hash>/<seed>/`; raises `FileExistsError` if it exists; writes `config.json` (hashed args, excluding seed, paths and device) and `env.json` (versions, device, cuDNN flags, seed, the original `best_model_name`) | Never delete a previous run. One directory per configuration and seed, with package versions logged on every run (CLAUDE.md). |
+| P18 | `src/train/train.py` | `utils/train_eng.py:77-86` | on a new best: `eval_test(args, model, dset_loaders, dset_size, "test")`, filename `<epoch>-<val_acc>-<test_acc>-<test_mse>.pth`, `torch.save(model.cpu(), …)`, `model.cuda()` | on a new best: `torch.save(model.state_dict(), run_dir/best.pt)` and `best.json` `{epoch, val_acc, val_loss}`. **The test set is not touched during training.** | The original scored test at every new best (D7). CLAUDE.md: test is evaluated once per frozen configuration, as a separate step. `state_dict` instead of a whole-module pickle (REPLICATION_PLAN §3; loads with `weights_only=True`). Only the selected checkpoint is kept (overwritten on each new best). Tested: train and val loaders are the only ones iterated. |
+| P19 | `src/train/train.py` | `utils/train_eng.py:68-72` | `running_loss += loss.data`; `running_corrects += torch.sum(preds == labels.data)`; `running_loss.cpu().tolist()` | `running_loss += loss.item()`; `running_corrects += torch.sum(preds == labels.data).item()`; plain floats | `.tolist()` on a 0-dim tensor (REPLICATION_PLAN §3). Same arithmetic: epoch loss is still the sum of batch-mean losses divided by dataset size. |
+| P20 | `src/train/train.py` | `utils/train_eng.py:7,10-12` | `from torch.autograd import Variable`; `from torch_util import LRScheduler`; `from loss_util import weighted_loss`; `from eval_eng import eval_test` | package imports; `Variable` and `eval_test` imports removed | Python 2 implicit relative imports (REPLICATION_PLAN §3); `eval_test` no longer used (P18). |
+| P21 | `src/train/train.py` | `utils/train_eng.py:40,74-75,89` | per-epoch `print` only | same prints, plus `log.csv` rows: `epoch, lr, train_loss, train_acc, val_loss, val_acc, is_best, best_val_acc, seconds` | Per-epoch logging to `outputs/runs/<hash>/<seed>/log.csv` (task brief, REPLICATION_PLAN §7). |
+| P22 | `src/train/train.py` | `utils/train_eng.py:15`, `train/train_kl.py:59` | `train_model(args, model, dset_loaders, dset_size)` (no return) | `train_model(args, model, dset_loaders, dset_size, run_dir, device)` returns `(best_acc, best_num_epoch)`; `main(argv)` | Run directory and device are passed explicitly; testable. |
+| P23 | `src/train/schedule.py` | `utils/torch_util.py:3,11` | `import os, sys, pdb`; docstring "Decay learning rate by a factor of 0.1" | imports removed; docstring says 0.8 | No behaviour change: the code already uses 0.8 (`lr = init_lr * 0.8 ** (epoch // lr_decay_epoch)`, floor 1e-8). Tested at epochs 0/4/5/9/10/15 and the floor. |
+
+Noted in the training port but deliberately NOT changed:
+- `--pretrained type=bool` (`train_kl.py:30`): `--pretrained False` still parses as `True`. Omit the flag to keep ImageNet initialisation, which is what the paper used.
+- The val phase runs with autograd enabled and calls `optimizer.zero_grad()` (`train_eng.py:54`), as in the original. This costs memory only; nothing steps.
+- Epoch loss is the sum of batch means divided by N (`train_eng.py:71`), so its scale depends on batch size. It is logged as the original computes it; selection uses accuracy, not loss.
+- CLI defaults remain 12 epochs and batch 32. The paper's configuration must be passed: `--num_epoch 16 --batch_size 24 --matrix wm04`.
 
 ## Environment used for the Stage 3 port
 
