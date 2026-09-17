@@ -24,6 +24,19 @@ Limitations, stated plainly:
 - The test set picked no checkpoint (selection used validation accuracy), but it was scored
   repeatedly during training (DISCREPANCY_LOG D7).
 
+Interpretation [INF]:
+- Relative to the wloss=0 baseline, the MSE effect is much larger than the accuracy effect.
+  Median MSE difference -0.043 on a wloss=0 median of 0.562 is about -7.5% (median of the
+  per-architecture relative differences: -7.3%). Median accuracy difference +0.009 on a wloss=0
+  median of 0.668 is about +1.35% (per-architecture median +1.4%). Proportionally, MSE moves
+  roughly 5-6 times as much as accuracy.
+- This is the pattern expected of an ordinal loss. Squared error is dominated by distant errors
+  (a 2-grade miss costs 4, a 3-grade miss 9), so a loss that penalises distance should pull errors
+  toward the diagonal without turning many wrong answers into right ones. Accuracy cannot see that
+  difference: a 3-grade miss and a 1-grade miss both count as simply wrong.
+- It is consistent with that mechanism, not proof of it. Filenames give no confusion matrices, so
+  the shift of errors toward the diagonal is inferred, not observed. The limitations above apply.
+
 Usage: python -m src.eval.sign_test
 """
 
