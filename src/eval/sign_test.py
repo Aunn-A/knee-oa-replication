@@ -34,8 +34,23 @@ Interpretation [INF]:
   (a 2-grade miss costs 4, a 3-grade miss 9), so a loss that penalises distance should pull errors
   toward the diagonal without turning many wrong answers into right ones. Accuracy cannot see that
   difference: a 3-grade miss and a 1-grade miss both count as simply wrong.
-- It is consistent with that mechanism, not proof of it. Filenames give no confusion matrices, so
-  the shift of errors toward the diagonal is inferred, not observed. The limitations above apply.
+- That mechanism was an inference from filenames alone. For VGG-19 it is now observable: both shipped VGG-19
+  checkpoints were evaluated on the 1,656 test images (outputs/tables/T1_shipped_error_split.csv,
+  src/eval/error_split.py). Observed confusion matrices, errors by size:
+      wloss=1: 503 errors = 412 adjacent (|d|=1) + 91 distant (89 at |d|=2, 2 at |d|=3)
+      wloss=0: 509 errors = 406 adjacent + 103 distant (102 at |d|=2, 1 at |d|=3)
+  The direction matches the mechanism. With the ordinal loss there are 12 fewer distant errors but only 6 fewer
+  errors overall, so the distant share of errors falls from 20.2% to 18.1% and the adjacent share rises from 79.8% to
+  81.9%. The change is mainly among |d|=2 errors, which drive squared error: MSE -0.022 vs accuracy +0.004.
+- For this one pair the effect is not statistically distinguishable from zero. Paired patient-bootstrap 95% CIs
+  (wloss=1 minus wloss=0): distant errors -12 [-30, +6]; distant share of errors -0.021 [-0.056, +0.011];
+  MSE -0.022 [-0.066, +0.024]; accuracy +0.004 [-0.018, +0.026]. These CIs cover patient sampling only, not
+  run-to-run variance.
+- The matrices also show where errors moved, not only their size. wloss=1 predicts KL2 for true KL1 more often
+  (108 vs 72) and KL0 less often (131 vs 158); KL4 recall rises (43/51 vs 39/51) and KL0 recall falls (556 vs 578 of
+  639). Compression toward the diagonal is not uniform across grades.
+- VGG-19 is 1 of the 13 architecture pairs, and the weight matrix behind wloss=1 is still unknown (D11). The other
+  12 pairs remain filename-only, so for them the mechanism is still inferred, not observed.
 
 Usage: python -m src.eval.sign_test
 """
