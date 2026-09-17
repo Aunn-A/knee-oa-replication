@@ -144,6 +144,7 @@ def main():
     ap.add_argument("--claims", default="0.677,0.696,0.475", help="filename val_acc,test_acc,test_mse")
     ap.add_argument("--no-paper", action="store_true", help="omit the paper comparison (not the paper's model type)")
     ap.add_argument("--weights", default=None, help="state_dict to evaluate (default <run>/state_dict.pt)")
+    ap.add_argument("--name", default="shipped_vgg19", help="stem for the table and figure names")
     args = ap.parse_args()
     RUN = args.run
     va, ta, tm = (float(v) for v in args.claims.split(","))
@@ -238,21 +239,21 @@ def main():
             print(f"   KL{k}: precision {m[f'precision_kl{k}']:.3f}  recall {m[f'recall_kl{k}']:.3f}  f1 {m[f'f1_kl{k}']:.3f}")
 
     os.makedirs("outputs/tables", exist_ok=True)
-    with open(f"outputs/tables/T1_shipped_vgg19_eval{args.suffix}.csv", "w", newline="") as fh:
+    with open(f"outputs/tables/T1_{args.name}_eval{args.suffix}.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(table[0]))
         w.writeheader()
         w.writerows(table)
 
     os.makedirs("outputs/figures", exist_ok=True)
-    draw_confusion_png(fig_cm, fig_m, fig_ci, f"outputs/figures/F1_shipped_confusion_matrix{args.suffix}.png",
+    draw_confusion_png(fig_cm, fig_m, fig_ci, f"outputs/figures/F1_{args.name}_confusion_matrix{args.suffix}.png",
                        title=f"Shipped VGG-19 {os.path.basename(RUN).split('_')[-1].replace('wloss', 'wloss=')} checkpoint")
 
-    with open(os.path.join(RUN, "env.json"), "w") as fh:
+    with open(os.path.join(RUN, "eval_env.json"), "w") as fh:   # never overwrite a training run's env.json
         json.dump(dict(python=platform.python_version(), torch=torch.__version__, torchvision=torchvision.__version__,
                        numpy=np.__version__, sklearn=sklearn.__version__,
                        device=str(device), seed=0, bootstrap=dict(n=N_BOOT, seed=BOOT_SEED, unit="patient")), fh, indent=2)
-    print(f"\nwrote outputs/tables/T1_shipped_vgg19_eval{args.suffix}.csv, "
-          f"outputs/figures/F1_shipped_confusion_matrix{args.suffix}.png, {RUN}/predictions_*.csv, {RUN}/env.json")
+    print(f"\nwrote outputs/tables/T1_{args.name}_eval{args.suffix}.csv, "
+          f"outputs/figures/F1_{args.name}_confusion_matrix{args.suffix}.png, {RUN}/predictions_*.csv, {RUN}/eval_env.json")
 
 
 if __name__ == "__main__":

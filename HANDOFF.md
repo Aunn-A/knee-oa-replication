@@ -4,7 +4,8 @@ Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLA
 Last updated 2026-09-17, commit after `2f9fb75`. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
 
 ## Current stage
-Stage 3 (port) is **complete**. Stage 4 (primary run, Target A) has **not started**: no training run has been launched.
+Stage 3 (port) complete. **Stage 4 (Target A) in progress: seed 0 trained and evaluated; seeds 1-4 not started.**
+Seed 0 (`outputs/runs/e50a1c6e6461/0/`, best val 0.6610 at epoch 4): test accuracy 0.6636 [0.6395, 0.6884], MAE 0.3913, MSE 0.5048, QWK 0.8214, macro-F1 0.6397. Inside the week-3 gate (0.64-0.72); the paper's 0.697 is outside our CI.
 
 ## Done
 - **Stage 0:** scaffold; authors' code pinned as submodule `external/GradingKneeOA` @ `dc19c24` (read-only).
