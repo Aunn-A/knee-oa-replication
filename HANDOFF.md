@@ -1,0 +1,73 @@
+# Handoff — Chen et al. 2019 replication
+
+Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLAN.md`, `DISCREPANCY_LOG.md`, `PORTING_NOTES.md`.
+Last updated 2026-09-17, commit after `2f9fb75`. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
+
+## Current stage
+Stage 3 (port) is **complete**. Stage 4 (primary run, Target A) has **not started**: no training run has been launched.
+
+## Done
+- **Stage 0:** scaffold; authors' code pinned as submodule `external/GradingKneeOA` @ `dc19c24` (read-only).
+- **Stage 1:** Mendeley archive `data/raw/KneeXrayData.zip`, SHA-256 verified. Inventory `T0_inventory.csv`: test 1,656, total 8,260.
+  Shipped checkpoint audit `T0_shipped_checkpoints.csv`; sign test `T1_shipped_signtest.csv`.
+- **Stage 2:** manifests `data/processed/manifests/*.csv`; split checks pass (`T0_split_checks.csv`, `T0_split_audit.csv`).
+  No patient, knee or identical image crosses folds. Released folds exactly match the authors' 70/10/20 right-knee slicing.
+- **Stage 3:** ported loader, model builder, ordinal loss (hand-checked, bitwise-equal to the authors' code), metrics (DC1 fixed: always 5×5),
+  seeding, training loop. PORTING_NOTES P1–P23. `tests/`: all passing.
+- **Shipped-checkpoint evaluation** (authors' models, not ours):
+  - VGG-19 wloss=1: test accuracy 0.696, MAE 0.360, MSE 0.475, QWK 0.841. wloss=0: 0.693 / 0.370 / 0.497 / 0.829.
+    Both reproduce their filenames at 3 dp.
+  - Tables `T1_shipped_vgg19_eval*.csv`, `T1_shipped_error_split.csv`; figures `F1_shipped_confusion_matrix*.png`.
+  - The paper's model is **not** the shipped VGG-19 (D4, case iii).
+
+## Next
+1. Stage 4 smoke test: 2 epochs on MPS, to measure per-epoch time and confirm training loss decreases (week-2 gate).
+2. Decide compute: MPS locally vs a CUDA host for 5 seeds × 16 epochs.
+3. Target A: VGG-19, wm04, 16 epochs, batch 24, seeds 0–4. Then a separate once-only test evaluation of each selected checkpoint.
+4. Stage 5: `src/eval/bootstrap.py`, stratified patient-level bootstrap (reuse the `eval_shipped.py` / `error_split.py` patterns).
+5. Commit `ANALYSIS_PLAN.md` BEFORE any Target A training run (plan §7).
+
+## Exact next prompt
+```
+Read HANDOFF.md and CLAUDE.md. Before any training, write and commit ANALYSIS_PLAN.md from
+REPLICATION_PLAN.md section 6 (primary outcome, comparisons, CI method, week-3 gate 0.64-0.72).
+Then run a SMOKE TEST ONLY of src/train/train.py on MPS: --seed 0 --matrix wm04 --num_epoch 2
+--batch_size 24 --data_dir data/interim/kneeKL224 (ImageNet VGG-19 weights will download, ~550 MB;
+tell me before downloading). Do not evaluate the test set. Report per-epoch wall time, train/val loss
+and accuracy from log.csv, whether training loss decreased, and whether MPS emitted non-determinism
+warnings. Estimate total time for 16 epochs x 5 seeds on MPS, then STOP for my compute decision.
+Commit and push the smoke-run log (not the checkpoint).
+```
+
+## Discrepancy items (DISCREPANCY_LOG.md)
+| # | Topic | Status |
+|---|---|---|
+| D1 | Paper repo name KneeAnalysis → GradingKneeOA | Verified redirect; Open (paper text not obtained) |
+| D2 | Released wm02 vs published wm04 | Open (Target C); no shipped file corroborates wm04 |
+| D3 | `train_kl.sh` 16/24 vs argparse 12/32 | Recorded; we use 16/24 |
+| D4 | 0.344 MAE vs MSE | **Resolved (iii)**: not the shipped VGG-19's MAE (0.360) or MSE (0.475); MAE reading supported, not observable |
+| D5 | `ordinal_mse(poly_num=1)` is MAE | Recorded |
+| D6 | No seed in original | Open (seed variance, 5 seeds) |
+| D7 | Test scored during original training | Recorded; our loop never touches test |
+| D8 | Right-knee stratification | **Resolved** by split audit |
+| D9 | MOST transforms, no MOST data | Open in log, **stale**: inventory found no MOST folders; update to Resolved |
+| D10 | Code won't run on a modern stack | Open in log, **stale**: port runs and is tested; update after the smoke run |
+| D11 | Checkpoints in model_best/, wm04 path absent | Open: weight matrix unknown. **Stale part**: "is any shipped file the published model" is answered for VGG-19 by D4 |
+| D12 | auto_test `_1`/`_2` naming; 96 crops side unknown | Recorded |
+| D13 | auto_test 92.15% vs recall 92.2% | Recorded ([INF], one knee short at 1 dp) |
+
+## Environment quirks
+- Python 3.14.6 in `.venv/` at repo root (git-ignored). Run `.venv/bin/python -m ...` from the repo root; `pytest.ini` sets `pythonpath=.`.
+- torch 2.14.0, torchvision 0.29.0 (pinned in `requirements.txt`). Apple Silicon: **MPS available, no CUDA**.
+  CPU inference of VGG-19 on 1,656 images takes about 10+ minutes.
+- **No matplotlib**: pip stalls on the network for it. Figures are drawn with Pillow (`eval_shipped.draw_confusion_png`).
+  pandas, scipy and pyyaml are also not installed.
+- Regenerable, git-ignored artefacts. Recreate in this order:
+  1. `python -m src.data.build_manifests`
+  2. `python -m src.data.extract_kneekl224` (writes `data/interim/kneeKL224`)
+  3. `python -m src.eval.load_shipped_checkpoint [--member … --out_dir …]` (writes `state_dict.pt`, 558 MB each)
+- Push: `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main` (gh is logged in as Aunn-A;
+  plain git has no stored credential).
+- Shell is zsh: no `timeout`, no `PIPESTATUS`. The full test suite takes about 8 min (`tests/test_train.py` about 6.5 min).
+- Commit author email for this repo: GitHub relay address set via `git config user.email`.
+- Ground rules that bite: test set once per frozen config; no metric without a CI; never edit `external/` or `data/raw/`.
