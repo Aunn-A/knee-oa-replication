@@ -24,7 +24,7 @@ Limitations, stated plainly:
 - The test set picked no checkpoint (selection used validation accuracy), but it was scored
   repeatedly during training (DISCREPANCY_LOG D7).
 
-Interpretation [INF]:
+Interpretation. The first two points are [INF] from filenames across 13 architectures; the rest are OBSERVED for VGG-19.
 - Relative to the wloss=0 baseline, the MSE effect is much larger than the accuracy effect.
   Median MSE difference -0.043 on a wloss=0 median of 0.562 is about -7.5% (median of the
   per-architecture relative differences: -7.3%). Median accuracy difference +0.009 on a wloss=0
@@ -34,7 +34,7 @@ Interpretation [INF]:
   (a 2-grade miss costs 4, a 3-grade miss 9), so a loss that penalises distance should pull errors
   toward the diagonal without turning many wrong answers into right ones. Accuracy cannot see that
   difference: a 3-grade miss and a 1-grade miss both count as simply wrong.
-- That mechanism was an inference from filenames alone. For VGG-19 it is now observable: both shipped VGG-19
+- OBSERVED (VGG-19). That mechanism was an inference from filenames alone. For VGG-19 it is now observable: both shipped VGG-19
   checkpoints were evaluated on the 1,656 test images (outputs/tables/T1_shipped_error_split.csv,
   src/eval/error_split.py). Observed confusion matrices, errors by size:
       wloss=1: 503 errors = 412 adjacent (|d|=1) + 91 distant (89 at |d|=2, 2 at |d|=3)
