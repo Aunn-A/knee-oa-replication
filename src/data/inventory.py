@@ -81,6 +81,12 @@ class Source:
                 out.add("/".join(parts[:k]))
         return out
 
+    def read_bytes(self, rel):
+        if self.is_zip:
+            return self._zip.read(rel)
+        with open(os.path.join(self.path, rel), "rb") as f:
+            return f.read()
+
     def open_image(self, rel):
         if self.is_zip:
             return Image.open(io.BytesIO(self._zip.read(rel)))

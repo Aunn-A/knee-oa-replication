@@ -1,0 +1,19 @@
+check,passed,detail
+1 patient_id in one fold only,True,4130 patients across train/val/test; 0 in >1 fold
+2a filepath in one fold only,True,9786 filepaths; 0 repeated
+2b knee (patient_id+laterality) in one fold only,True,8260 knees; 0 in >1 fold
+2b byte-identical image in >1 of train/val/test,True,9786 distinct image hashes; 0 shared across train/val/test
+2b auto_test image byte-identical to a train/val image,True,0 shared
+info: byte-identical duplicates within a fold,,train=0; val=0; test=0; auto_test=0
+info: byte-identical test/auto_test pairs,,0
+3 both knees of a patient in the same fold,True,0 patients with knees in different folds
+info: patients with only one knee image,,train=0; val=0; test=0; auto_test=96
+3 auto_test patients are all test patients,True,811 auto_test patients; 0 not in test
+3 auto_test knees (known side) are all test knees,True,1430 auto_test knees with known side; 0 not in test
+3 auto_test crops of unknown side carry the grade of one of that patient's test knees,True,96 crops of unknown side; 0 with a grade matching neither test knee
+info: test knees absent from auto_test,,130
+info: R-knee KL0 patients match 70/10/20 int() slicing,True,"n=1583 expected {'train': 1108, 'val': 158, 'test': 317} realised {'train': 1108, 'val': 158, 'test': 317}"
+info: R-knee KL1 patients match 70/10/20 int() slicing,True,"n=749 expected {'train': 524, 'val': 75, 'test': 150} realised {'train': 524, 'val': 75, 'test': 150}"
+info: R-knee KL2 patients match 70/10/20 int() slicing,True,"n=1134 expected {'train': 793, 'val': 114, 'test': 227} realised {'train': 793, 'val': 114, 'test': 227}"
+info: R-knee KL3 patients match 70/10/20 int() slicing,True,"n=533 expected {'train': 373, 'val': 53, 'test': 107} realised {'train': 373, 'val': 53, 'test': 107}"
+info: R-knee KL4 patients match 70/10/20 int() slicing,True,"n=131 expected {'train': 91, 'val': 13, 'test': 27} realised {'train': 91, 'val': 13, 'test': 27}"
