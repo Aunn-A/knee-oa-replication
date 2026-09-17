@@ -60,11 +60,17 @@ test predictions. `[DATA]` observed; `[INF]` for the mechanism.
 - The paired difference in the under-call share is −0.185 [−0.224, −0.147], and every directional CI excludes zero. Unlike the adjacent/distant
   split and accuracy, **this difference is clearly larger than patient-sampling noise** — while overall error counts barely move (509 vs 503),
   about 95 errors change direction.
-- **Mechanism is not established.** The asymmetry of wm04 penalises under-calling early disease more than over-calling it (raw `W[0][1] = 3` vs
-  `W[1][0] = 4`, adjusted 4 vs 5; `loss_util.py:34-35`), which is consistent with what is observed. But the weight matrix behind the shipped
-  `wloss=1` checkpoint is not recorded (D11), and wm01–wm03 are fully symmetric, so a matrix-independent explanation also fits: cross-entropy is
-  pulled toward the majority grade (KL0 is 38.6% of the test fold), while any distance-weighted loss penalises probability mass on far grades and
-  pushes predictions inward. Target C (wm01–wm04, same seeds) separates the two. `[INF]`
+- **Two competing explanations; Target C is the discriminating experiment.**
+  - *(a) wm04 asymmetry.* wm04 is the only one of the four matrices that is asymmetric, and only on the KL0/KL1 pair: raw `W[0][1] = 3` vs
+    `W[1][0] = 4` (adjusted 4 vs 5, `loss_util.py:34-35`). Under-calling a KL1 knee as KL0 costs more than the reverse, which would push errors
+    toward over-calling, as observed.
+  - *(b) Majority-class drift, no asymmetry needed.* Cross-entropy is pulled toward the majority grade (KL0 is 38.6% of the test fold, 639/1,656),
+    so its errors run downward. Any distance-weighted loss penalises probability mass on distant grades and pulls predictions inward, which would
+    reduce under-calling even with a perfectly symmetric matrix.
+  - The two cannot be separated from the released files: wm01, wm02 and wm03 are fully symmetric, and the matrix behind the shipped `wloss=1`
+    checkpoint is not recorded (D11). **Target C** (wm01–wm04, one architecture, matched seeds, pre-specified in ANALYSIS_PLAN.md amendment 1)
+    settles it: if the symmetric matrices shift the under-call share by a similar amount, (b) suffices; if only wm04 shifts it, (a) is supported.
+    Until then the mechanism is `[INF]`, and F2 stands as an observation about the two shipped checkpoints.
 - **The paper reports no directional analysis** — only accuracy, MAE and per-architecture comparisons `[ABS]`. Direction is invisible in those
   aggregates: both models here have nearly identical error counts.
 
