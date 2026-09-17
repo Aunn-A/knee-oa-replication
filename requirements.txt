@@ -1,11 +1,12 @@
-# Pin exact versions once the environment is resolved (REPLICATION_PLAN.md section 7, Environment).
-torch
-torchvision
-numpy
+# Versions used for the Stage 3 port and its tests (see PORTING_NOTES.md). Python 3.14.6.
+torch==2.14.0
+torchvision==0.29.0
+numpy==2.5.3
 pandas
-scikit-learn
+scikit-learn==1.9.1
 scipy
 matplotlib
-pillow
+pillow==12.3.0
 pyyaml
 tqdm
+pytest==9.1.1
