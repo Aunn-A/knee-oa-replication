@@ -21,7 +21,7 @@ Stage 3 (port) is **complete**. Stage 4 (primary run, Target A) has **not starte
   - The paper's model is **not** the shipped VGG-19 (D4, case iii).
 
 ## Next
-1. Stage 4 smoke test: 2 epochs on MPS, to measure per-epoch time and confirm training loss decreases (week-2 gate).
+1. Stage 4 smoke test: 2 epochs on MPS with ImageNet weights, to confirm training loss decreases (week-2 gate). Timing is already measured (see 2).
 2. Decide compute. Measured (`outputs/tables/T0_compute_budget.csv`, `src/train/benchmark.py`): one full epoch on MPS 8.9 min (train step 1.50 s, eval step 0.40 s, batch 24); CPU epoch about 27.6 min (3.1x slower). So 16 epochs = 2.4 h per run on MPS; Target A 5 seeds = 11.9 h; Target B 5 seeds x 2 losses = 23.9 h (CPU: about 74 h). A CUDA host would cut this further.
 3. Target A: VGG-19, wm04, 16 epochs, batch 24, seeds 0–4. Then a separate once-only test evaluation of each selected checkpoint.
 4. Stage 5: `src/eval/bootstrap.py`, stratified patient-level bootstrap (reuse the `eval_shipped.py` / `error_split.py` patterns).
@@ -45,14 +45,14 @@ Commit and push the smoke-run log (not the checkpoint).
 | D1 | Paper repo name KneeAnalysis → GradingKneeOA | Verified redirect; Open (paper text not obtained) |
 | D2 | Released wm02 vs published wm04 | Open (Target C); no shipped file corroborates wm04 |
 | D3 | `train_kl.sh` 16/24 vs argparse 12/32 | Recorded; we use 16/24 |
-| D4 | 0.344 MAE vs MSE | **Resolved (iii)**: not the shipped VGG-19's MAE (0.360) or MSE (0.475); MAE reading supported, not observable |
+| D4 | 0.344 MAE vs MSE | **Resolved (iii)**, promoted to key finding **F1**: not the shipped VGG-19's MAE (0.360) or MSE (0.475); MAE reading supported, not observable |
 | D5 | `ordinal_mse(poly_num=1)` is MAE | Recorded |
 | D6 | No seed in original | Open (seed variance, 5 seeds) |
 | D7 | Test scored during original training | Recorded; our loop never touches test |
 | D8 | Right-knee stratification | **Resolved** by split audit |
-| D9 | MOST transforms, no MOST data | Open in log, **stale**: inventory found no MOST folders; update to Resolved |
-| D10 | Code won't run on a modern stack | Open in log, **stale**: port runs and is tested; update after the smoke run |
-| D11 | Checkpoints in model_best/, wm04 path absent | Open: weight matrix unknown. **Stale part**: "is any shipped file the published model" is answered for VGG-19 by D4 |
+| D9 | MOST transforms, no MOST data | **Resolved**: 0 of 23,832 archive entries mention MOST; hooks are dead code |
+| D10 | Code won't run on a modern stack | **Verified by execution** (train_eng/eval_eng fail to import; weighted_loss hits np.float). Resolved for evaluation; open for training until Target A runs |
+| D11 | Checkpoints in model_best/, wm04 path absent | Answered: no released checkpoint is the published model (D4/F1). **Open**: which weight matrix trained the wloss=1 checkpoints (not recoverable) |
 | D12 | auto_test `_1`/`_2` naming; 96 crops side unknown | Recorded |
 | D13 | auto_test 92.15% vs recall 92.2% | Recorded ([INF], one knee short at 1 dp) |
 
