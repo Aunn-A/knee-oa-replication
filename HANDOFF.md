@@ -13,7 +13,7 @@ Stage 3 (port) is **complete**. Stage 4 (primary run, Target A) has **not starte
 - **Stage 2:** manifests `data/processed/manifests/*.csv`; split checks pass (`T0_split_checks.csv`, `T0_split_audit.csv`).
   No patient, knee or identical image crosses folds. Released folds exactly match the authors' 70/10/20 right-knee slicing.
 - **Stage 3:** ported loader, model builder, ordinal loss (hand-checked, bitwise-equal to the authors' code), metrics (DC1 fixed: always 5×5),
-  seeding, training loop. PORTING_NOTES P1–P23. `tests/`: all passing.
+  seeding, training loop. PORTING_NOTES P1–P23. `tests/`: 58 passing (about 8 min).
 - **Shipped-checkpoint evaluation** (authors' models, not ours):
   - VGG-19 wloss=1: test accuracy 0.696, MAE 0.360, MSE 0.475, QWK 0.841. wloss=0: 0.693 / 0.370 / 0.497 / 0.829.
     Both reproduce their filenames at 3 dp.
@@ -22,7 +22,7 @@ Stage 3 (port) is **complete**. Stage 4 (primary run, Target A) has **not starte
 
 ## Next
 1. Stage 4 smoke test: 2 epochs on MPS, to measure per-epoch time and confirm training loss decreases (week-2 gate).
-2. Decide compute: MPS locally vs a CUDA host for 5 seeds × 16 epochs.
+2. Decide compute. Measured (`outputs/tables/T0_compute_budget.csv`, `src/train/benchmark.py`): one full epoch on MPS 8.9 min (train step 1.50 s, eval step 0.40 s, batch 24); CPU epoch about 27.6 min (3.1x slower). So 16 epochs = 2.4 h per run on MPS; Target A 5 seeds = 11.9 h; Target B 5 seeds x 2 losses = 23.9 h (CPU: about 74 h). A CUDA host would cut this further.
 3. Target A: VGG-19, wm04, 16 epochs, batch 24, seeds 0–4. Then a separate once-only test evaluation of each selected checkpoint.
 4. Stage 5: `src/eval/bootstrap.py`, stratified patient-level bootstrap (reuse the `eval_shipped.py` / `error_split.py` patterns).
 5. Commit `ANALYSIS_PLAN.md` BEFORE any Target A training run (plan §7).

@@ -1,0 +1,17 @@
+measurement,device,value,unit,n,detail
+train_step_seconds,mps,1.5018,s,10,"batch 24, VGG-19, wm04 loss, SGD; 3 warm-up steps"
+eval_step_seconds,mps,0.3955,s,10,"batch 24, forward + loss, autograd on"
+epoch_compute_only_estimate_minutes,mps,6.26,min,276,steps x per-step time; excludes data loading and checkpoint save
+train_step_seconds,cpu,5.8860,s,10,"batch 24, VGG-19, wm04 loss, SGD; 3 warm-up steps"
+eval_step_seconds,cpu,2.1621,s,10,"batch 24, forward + loss, autograd on"
+epoch_compute_only_estimate_minutes,cpu,24.90,min,276,steps x per-step time; excludes data loading and checkpoint save
+full_epoch_wall_minutes,mps,8.92,min,6604,"ported train_model: data loading (4 workers), 241 train + 35 val steps, checkpoint save; random init"
+epoch_overhead_minutes,mps,2.66,min,1,"full epoch minus compute-only: data loading, checkpoint save, Python"
+full_epoch_wall_minutes_estimate,cpu,27.56,min,1,cpu compute-only + the measured MPS overhead (not run end to end)
+run_16_epochs_hours,mps,2.38,h,16,"one seed, one loss setting, train_kl.sh config"
+run_16_epochs_hours_estimate,cpu,7.35,h,16,"extrapolated, not run"
+target_a_5_seeds_hours,mps,11.89,h,5,"Target A: wm04 only, 5 seeds"
+target_b_5_seeds_x2_losses_hours,mps,23.86,h,10,"5 seeds x {ordinal wm04, cross-entropy}, including one test evaluation per run"
+target_b_5_seeds_x2_losses_hours_estimate,cpu,73.80,h,10,"extrapolated, not run"
+test_eval_minutes,mps,0.45,min,1656,"forward only, batch 24"
+mps_speedup_vs_cpu,both,3.09,x,1,full-epoch wall estimate; per training step the ratio is 3.9x
