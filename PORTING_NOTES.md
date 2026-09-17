@@ -54,15 +54,15 @@ Paths on the left are under `external/GradingKneeOA/ClsKL/`. Verified by `tests/
 
 **Figure library.** `matplotlib` could not be installed (pip stalled on the network), so `outputs/figures/F1_shipped_confusion_matrix.png` is drawn with Pillow.
 
-### DEFERRED-CRITICAL
+### DEFERRED-CRITICAL (now resolved)
 
 | ID | Status | Original (file:line) | Original line | Required fix | Must be done before |
 |---|---|---|---|---|---|
-| DC1 | **DEFERRED-CRITICAL**: faithful to the authors now, must be fixed before use on resamples or subsets | `utils/eval_eng.py:38` (ported as `src/eval/metrics.py` `confusion_metrics`) and `utils/eval_util.py:17-18` (`ordinal_mse`, `category_num = confusion_matrix.shape[0]`) | `conf_matrix = confusion_matrix(labels_all, preds_all)` | Always build a fixed 5×5 matrix: `confusion_matrix(labels_all, preds_all, labels=[0, 1, 2, 3, 4])`. `ordinal_mse` then builds a 5×5 distance matrix, so row/column index equals KL grade. | **Stage 5 bootstrapping.** A patient-level resample that happens to miss a KL grade in both labels and predictions (KL4 is 3.1% of test images) would silently give a smaller matrix, re-indexed grades and wrong ordinal distances. MAE and MSE would be biased with no error raised. Accuracy is unaffected. Demonstrated in `tests/test_metrics.py::test_latent_shrink_when_a_class_is_absent_is_preserved` (true 0 predicted 2 counted as distance 1). When fixed, that test must be inverted to assert the correct value, and a regression test added for a resample missing a grade. |
+| DC1 | **RESOLVED** (fixed ahead of Stage 5, not deferred). Was DEFERRED-CRITICAL. | `utils/eval_eng.py:38` (ported as `src/eval/metrics.py` `confusion_metrics`) and `utils/eval_util.py:17-18` (`ordinal_mse`, `category_num = confusion_matrix.shape[0]`) | `conf_matrix = confusion_matrix(labels_all, preds_all)` | **Applied:** new `fixed_confusion_matrix(labels, preds)` = `confusion_matrix(labels, preds, labels=[0, 1, 2, 3, 4])`. `confusion_metrics` now uses it, so the matrix is always 5×5 with row/column index equal to KL grade, and `ordinal_mse` builds a 5×5 distance matrix. `build_cof_mat` and `ordinal_mse` are unchanged. **Tests:** `test_dc1_fixed_matrix_when_a_grade_is_absent` replaces the earlier test that showed the bug; true 0 predicted 2 now counts distance 2, MSE 4/3. `test_dc1_sample_missing_kl4_entirely`: a sample with no KL4 in labels or predictions gives a 5×5 matrix with row and column 4 all zero, MAE 12/10 and MSE 28/10 matching per-image |d| and d². | Was required before Stage 5 bootstrapping, where a resample missing a grade (KL4 is 3.1% of test images) would have silently shrunk the matrix and given wrong ordinal distances. No change to results already reported: the full val and test folds contain all 5 grades, and `src/eval/eval_shipped.py` asserted a 5×5 matrix. |
 
 ### Noted but deliberately NOT changed (outside REPLICATION_PLAN §3)
 
-- `utils/eval_eng.py:38` confusion-matrix shrinkage: see **DC1** above (DEFERRED-CRITICAL).
+- `utils/eval_eng.py:38` confusion-matrix shrinkage: see **DC1** above (resolved).
 - `train/train_kl.py:30`: `--pretrained` uses `type=bool`, so any non-empty string, including `"False"`, parses as `True`. Relevant when the training CLI is ported.
 - `utils/loader.py:16`: `ColorJitter(saturation=0.3, hue=0.3)` acts on RGB-replicated greyscale, where saturation and hue changes have no visible effect `[INF]`. Kept; this is the method.
 - torchvision's `ColorJitter` implementation differs between the authors' version (~0.2) and 0.29. That is version drift, not a code change, and it cannot be avoided.

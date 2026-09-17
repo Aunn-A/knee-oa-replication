@@ -3,7 +3,7 @@
 import numpy as np
 from sklearn.metrics import confusion_matrix, mean_absolute_error, mean_squared_error
 
-from src.eval.metrics import build_cof_mat, confusion_metrics, ordinal_mse
+from src.eval.metrics import build_cof_mat, confusion_metrics, fixed_confusion_matrix, ordinal_mse
 
 LABELS = [0, 0, 1, 2, 2, 3, 4, 4, 1, 3, 0, 2]
 PREDS  = [0, 1, 1, 2, 4, 3, 2, 4, 0, 1, 3, 2]
@@ -27,12 +27,28 @@ def test_confusion_metrics_matches_eval_test():
     assert np.isclose(mse, mean_squared_error(LABELS, PREDS))
 
 
-def test_latent_shrink_when_a_class_is_absent_is_preserved():
-    # Faithful to eval_eng.py:38: confusion_matrix is called without labels=, so if a grade never
-    # occurs in labels or predictions the matrix shrinks and |i-j| uses the wrong distances.
-    # Kept unchanged in the port (PORTING_NOTES.md); the real test fold contains all 5 grades.
-    labels, preds = [0, 2, 3], [2, 2, 3]   # grade 1 and 4 absent; true 0 predicted 2 (distance 2)
+def test_dc1_fixed_matrix_when_a_grade_is_absent():
+    # Before the DC1 fix, confusion_matrix without labels= shrank to 3x3 here and counted
+    # true 0 predicted 2 as distance 1 (MSE 1/3). Now the matrix is always 5x5 over KL 0-4.
+    labels, preds = [0, 2, 3], [2, 2, 3]
     acc, mse = confusion_metrics(labels, preds)
-    assert confusion_matrix(labels, preds).shape == (3, 3)
-    assert np.isclose(mse, 1 / 3)                                   # distance counted as 1
-    assert np.isclose(mean_squared_error(labels, preds), 4 / 3)     # correct value
+    c = fixed_confusion_matrix(labels, preds)
+    assert c.shape == (5, 5) and c[0, 2] == 1
+    assert np.isclose(mse, 4 / 3) and np.isclose(mse, mean_squared_error(labels, preds))
+    assert np.isclose(ordinal_mse(c, poly_num=1), mean_absolute_error(labels, preds))
+
+
+def test_dc1_sample_missing_kl4_entirely():
+    # A resample with no KL4 in labels or predictions: still 5x5, row and column 4 all zero,
+    # and ordinal distances are the true grade differences (e.g. 0 -> 3 is distance 3).
+    labels = [0, 0, 1, 1, 2, 2, 3, 3, 0, 3]
+    preds  = [0, 3, 1, 2, 2, 0, 3, 1, 1, 0]
+    c = fixed_confusion_matrix(labels, preds)
+    assert c.shape == (5, 5)
+    assert c[4, :].sum() == 0 and c[:, 4].sum() == 0
+    assert c[0, 3] == 1 and c[3, 0] == 1 and c[2, 0] == 1
+    abs_err = [abs(t - p) for t, p in zip(labels, preds)]          # 0,3,0,1,0,2,0,2,1,3
+    assert np.isclose(ordinal_mse(c, poly_num=1), sum(abs_err) / len(labels))                # 12/10
+    assert np.isclose(ordinal_mse(c, poly_num=2), sum(e * e for e in abs_err) / len(labels))  # 28/10
+    acc, mse = confusion_metrics(labels, preds)
+    assert np.isclose(acc, 4 / 10) and np.isclose(mse, 2.8)
