@@ -44,6 +44,52 @@ Detail and arithmetic in **D4**; related **D2** (wm02 vs wm04) and **D11** (the 
 - Evidence: `outputs/tables/T1_shipped_vgg19_eval.csv`, `outputs/runs/shipped_vgg19_wloss1/predictions_test.csv`,
   `outputs/runs/shipped_vgg19_wloss1/checkpoint_provenance.json`.
 
+## Key finding F2: cross-entropy under-calls KL severity about 2:1; the ordinal loss does not
+
+Evidence: `outputs/tables/T2_directional_bias.csv` (`src/eval/error_structure.py`), from the two shipped VGG-19 checkpoints'
+test predictions. `[DATA]` observed; `[INF]` for the mechanism.
+
+| | errors | over-calls (pred > true) | under-calls (pred < true) | under:over | mean signed error | exact binomial, symmetry |
+|---|---|---|---|---|---|---|
+| wloss=0 (cross-entropy) | 509 | 165 | 344 | **2.09** [1.71, 2.55] | −0.130 [−0.166, −0.093] | p = 1.6 × 10⁻¹⁵ |
+| wloss=1 (ordinal) | 503 | 256 | 247 | **0.97** [0.80, 1.18] | +0.007 [−0.030, +0.045] | p = 0.72 |
+| paired difference | −6 [−43, +30] | +91 [+65, +118] | −97 [−123, −73] | −1.12 [−1.49, −0.85] | +0.137 [+0.110, +0.165] | — |
+
+- Cross-entropy errors are strongly asymmetric: 67.6% of its directional errors under-call severity (95% Clopper-Pearson 63.3–71.6%), which the exact
+  binomial test rejects as symmetric. The ordinal model's errors are indistinguishable from symmetric: 49.1% under-calls (44.4–54.1%), p = 0.72.
+- The paired difference in the under-call share is −0.185 [−0.224, −0.147], and every directional CI excludes zero. Unlike the adjacent/distant
+  split and accuracy, **this difference is clearly larger than patient-sampling noise** — while overall error counts barely move (509 vs 503),
+  about 95 errors change direction.
+- **Mechanism is not established.** The asymmetry of wm04 penalises under-calling early disease more than over-calling it (raw `W[0][1] = 3` vs
+  `W[1][0] = 4`, adjusted 4 vs 5; `loss_util.py:34-35`), which is consistent with what is observed. But the weight matrix behind the shipped
+  `wloss=1` checkpoint is not recorded (D11), and wm01–wm03 are fully symmetric, so a matrix-independent explanation also fits: cross-entropy is
+  pulled toward the majority grade (KL0 is 38.6% of the test fold), while any distance-weighted loss penalises probability mass on far grades and
+  pushes predictions inward. Target C (wm01–wm04, same seeds) separates the two. `[INF]`
+- **The paper reports no directional analysis** — only accuracy, MAE and per-architecture comparisons `[ABS]`. Direction is invisible in those
+  aggregates: both models here have nearly identical error counts.
+
+## Key finding F3: both models miss most genuinely KL1 knees
+
+Evidence: `outputs/tables/T2_per_class_recall.csv` (`src/eval/error_structure.py`); 95% Clopper-Pearson intervals. `[DATA]`
+
+| KL grade | support | recall, wloss=1 (ordinal) | recall, wloss=0 (cross-entropy) |
+|---|---|---|---|
+| 0 | 639 | 0.870 [0.842, 0.895] | 0.905 [0.879, 0.926] |
+| **1** | **296** | **0.176 [0.134, 0.224]** | **0.213 [0.168, 0.264]** |
+| 2 | 447 | 0.749 [0.707, 0.789] | 0.667 [0.621, 0.710] |
+| 3 | 223 | 0.749 [0.687, 0.804] | 0.758 [0.696, 0.813] |
+| 4 | 51 | 0.843 [0.714, 0.930] | 0.765 [0.625, 0.872] |
+
+- KL1 recall is 17.6% (ordinal) and 21.3% (cross-entropy): **about four in five genuinely KL1 knees are graded as something else**, and the
+  intervals exclude any value above 27%. The misses split both ways: of 296 KL1 knees the ordinal model calls 131 KL0 and 108 KL2; cross-entropy
+  calls 158 KL0 and 72 KL2. Every other grade is recalled at 67% or better.
+- KL1 is 17.9% of the test fold, so ~80% failure on it costs only about 14 accuracy points, and a model can post 69.7% overall while being close to
+  useless at this grade. The published result reports aggregate accuracy and MAE `[ABS]`, so this is not visible in it.
+- Clinical reading, stated carefully: KL1 ("doubtful") is the earliest radiographic stage, where intervention has most scope, and it is also the
+  grade with the lowest inter-reader agreement among human readers, so part of this failure may be label noise rather than model failure. Our own
+  Target A runs must report per-class recall alongside accuracy. This is a comment on what the metric hides, not evidence about clinical utility,
+  which this project does not test.
+
 ## Notes arising while verifying (not yet numbered items)
 
 - wm04 is asymmetric only in the KL0/KL1 pair: `W[0][1] = 3`, `W[1][0] = 4` (`loss_util.py:34-35`); every other off-diagonal pair is symmetric. `[CODE]`
