@@ -5,6 +5,11 @@ data/processed/*
 !data/processed/manifests/
 data/processed/manifests/*
 outputs/runs/*
+!outputs/runs/*/
+outputs/runs/*/*
+!outputs/runs/*/predictions_*.csv
+!outputs/runs/*/env.json
+!outputs/runs/*/checkpoint_provenance.json
 !**/.gitkeep
 __pycache__/
 *.pyc

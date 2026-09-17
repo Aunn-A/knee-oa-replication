@@ -36,9 +36,33 @@ Paths on the left are under `external/GradingKneeOA/ClsKL/`. Verified by `tests/
 
 `src/eval/metrics.py`'s `build_cof_mat` and `ordinal_mse` (`utils/eval_util.py:6-23`) and `src/data/knee_sets.py`'s `ImageFolder` and helpers (`utils/knee_sets.py:10-125`) are otherwise verbatim.
 
+### Loading the authors' shipped checkpoints (`weights_only=False`)
+
+| ID | Ported file | Original (file:line) | Original line | Replacement | Reason |
+|---|---|---|---|---|---|
+| P12 | `src/eval/load_shipped_checkpoint.py` (isolated conversion step), `src/eval/eval_shipped.py` | `utils/train_eng.py:84` (save), `utils/eval_eng.py:102` (load) | `torch.save(model.cpu(), args.best_model_path)` / `model = torch.load(args.best_model_path)` | Unpickle once with `torch.load(buf, map_location="cpu", weights_only=False)` inside `load_shipped_checkpoint.py` only, copy tensors into `src.models.build.cls_model(vgg, 19)` with `strict=True`, save a plain `state_dict`. Evaluation loads that with `weights_only=True`. | See below. |
+
+**Why `weights_only=False` is required.** The authors pickled the whole `nn.Module` (`train_eng.py:84`) under PyTorch ~0.4, in the legacy pre-1.6 format. Rebuilding it means unpickling `torchvision.models.vgg.VGG`, `torch.nn` module classes and `torch.nn.backends.thnn._get_thnn_function_backend`. Since PyTorch 2.6, `torch.load` defaults to `weights_only=True`, whose restricted unpickler admits only tensors and primitive containers, so it cannot load this file. No other loader reads it.
+
+**Why the source is trusted, and the guards used.**
+- **Provenance:** the file is `KneeXrayData/ClsKLData/models/model_best/vgg19/vgg-19-SGD-1/9-0.677-0.696-0.475.pth` from the authors' own Mendeley release (DOI 10.17632/56rmx5bjcr.1). The archive's SHA-256 matches the hash Mendeley publishes (DISCREPANCY_LOG, Data acquisition), and it was downloaded over HTTPS. The member is read into memory from the zip; nothing is extracted to disk.
+- **Static inspection before any code runs:** `pickletools` lists every global the pickle references. There are 11: `collections.OrderedDict`, `torch.FloatStorage`, `torch._utils._rebuild_tensor_v2`, `torch.nn.backends.thnn._get_thnn_function_backend`, and the `torch.nn` classes `ReLU`, `Sequential`, `Conv2d`, `Dropout`, `Linear`, `MaxPool2d` plus `torchvision.models.vgg.VGG`. None is a callable like `os.system`, `subprocess` or `builtins.eval`. The script aborts if any global falls outside this allowlist.
+- **Scope:** unpickling happens in one script. The member's SHA-256 (`7516481cf64cd1bbe0f6f89de4c17b90a6fbbdf380ec6237fedb4bc990ac80f5`), the globals and the versions are recorded in `outputs/runs/shipped_vgg19_wloss1/checkpoint_provenance.json`.
+- **No 2018 code is executed after unpickling:** tensors are read from the object's `_modules` / `_parameters` / `_buffers` dicts; its methods are never called.
+
+**Equivalence of the forward pass.** The file stores the 2018 `VGG.forward` source: `features → x.view(x.size(0), -1) → classifier`. torchvision 0.29's `VGG` inserts `AdaptiveAvgPool2d((7, 7))` before flattening; on the 7×7 feature map from a 224×224 input it is the identity. The strict load matched all 38 tensors (no missing or unexpected keys), and the two forward paths gave identical outputs on random input (max |diff| = 0). Because both paths use the same loaded tensors, this shows the added pooling layer changes nothing; the tensor values themselves are guaranteed by the strict load.
+
+**Figure library.** `matplotlib` could not be installed (pip stalled on the network), so `outputs/figures/F1_shipped_confusion_matrix.png` is drawn with Pillow.
+
+### DEFERRED-CRITICAL
+
+| ID | Status | Original (file:line) | Original line | Required fix | Must be done before |
+|---|---|---|---|---|---|
+| DC1 | **DEFERRED-CRITICAL**: faithful to the authors now, must be fixed before use on resamples or subsets | `utils/eval_eng.py:38` (ported as `src/eval/metrics.py` `confusion_metrics`) and `utils/eval_util.py:17-18` (`ordinal_mse`, `category_num = confusion_matrix.shape[0]`) | `conf_matrix = confusion_matrix(labels_all, preds_all)` | Always build a fixed 5×5 matrix: `confusion_matrix(labels_all, preds_all, labels=[0, 1, 2, 3, 4])`. `ordinal_mse` then builds a 5×5 distance matrix, so row/column index equals KL grade. | **Stage 5 bootstrapping.** A patient-level resample that happens to miss a KL grade in both labels and predictions (KL4 is 3.1% of test images) would silently give a smaller matrix, re-indexed grades and wrong ordinal distances. MAE and MSE would be biased with no error raised. Accuracy is unaffected. Demonstrated in `tests/test_metrics.py::test_latent_shrink_when_a_class_is_absent_is_preserved` (true 0 predicted 2 counted as distance 1). When fixed, that test must be inverted to assert the correct value, and a regression test added for a resample missing a grade. |
+
 ### Noted but deliberately NOT changed (outside REPLICATION_PLAN §3)
 
-- `utils/eval_eng.py:38`: `confusion_matrix(labels_all, preds_all)` has no `labels=[0,1,2,3,4]`. If a grade is absent from both labels and predictions, the matrix shrinks and `ordinal_mse` uses wrong distances (e.g. true 0 predicted 2 counts as distance 1). `tests/test_metrics.py` demonstrates this. It has no effect on the real folds, which contain all 5 grades, but matters for small subsets (e.g. bootstrap resamples, Stage 5).
+- `utils/eval_eng.py:38` confusion-matrix shrinkage: see **DC1** above (DEFERRED-CRITICAL).
 - `train/train_kl.py:30`: `--pretrained` uses `type=bool`, so any non-empty string, including `"False"`, parses as `True`. Relevant when the training CLI is ported.
 - `utils/loader.py:16`: `ColorJitter(saturation=0.3, hue=0.3)` acts on RGB-replicated greyscale, where saturation and hue changes have no visible effect `[INF]`. Kept; this is the method.
 - torchvision's `ColorJitter` implementation differs between the authors' version (~0.2) and 0.29. That is version drift, not a code change, and it cannot be avoided.
