@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--splits", default="val,test")
     ap.add_argument("--claims", default="0.677,0.696,0.475", help="filename val_acc,test_acc,test_mse")
     ap.add_argument("--no-paper", action="store_true", help="omit the paper comparison (not the paper's model type)")
+    ap.add_argument("--weights", default=None, help="state_dict to evaluate (default <run>/state_dict.pt)")
     args = ap.parse_args()
     RUN = args.run
     va, ta, tm = (float(v) for v in args.claims.split(","))
@@ -152,7 +153,9 @@ def main():
     seed_everything(0)
     device = torch.device("cpu")
     model = cls_model(SimpleNamespace(net_type="vgg", depth="19", pretrained=False, num_class=5))
-    model.load_state_dict(torch.load(os.path.join(RUN, "state_dict.pt"), map_location="cpu", weights_only=True))
+    weights = args.weights or os.path.join(RUN, "state_dict.pt")
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+    print(f"weights: {weights}")
     model.to(device).eval()
     loaders, sizes, n_class = data_load(SimpleNamespace(data_dir=args.data_dir, batch_size=16, seed=0))
     assert n_class == K
