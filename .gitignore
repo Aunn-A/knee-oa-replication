@@ -4,12 +4,8 @@ data/interim/*
 data/processed/*
 !data/processed/manifests/
 data/processed/manifests/*
-outputs/runs/*
-!outputs/runs/*/
-outputs/runs/*/*
-!outputs/runs/*/predictions_*.csv
-!outputs/runs/*/env.json
-!outputs/runs/*/checkpoint_provenance.json
+# run records (log.csv, config.json, best.json, predictions, env) are tracked; checkpoints are not
+outputs/runs/**/*.pt
 !**/.gitkeep
 __pycache__/
 *.pyc
