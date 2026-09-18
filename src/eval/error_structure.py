@@ -16,8 +16,12 @@ bootstrap difference.
 Both models are single shipped checkpoints, so intervals cover patient sampling only, not training variance.
 
 Usage: python -m src.eval.error_structure
+       python -m src.eval.error_structure --runs wm04=outputs/runs/<hash>/0 wm02=outputs/runs/<hash>/0 \
+           --dir_out outputs/tables/T2_targetC_directional.csv --rec_out outputs/tables/T2_targetC_recall.csv
+The first --runs entry is arm A, the second arm B; differences are A minus B.
 """
 
+import argparse
 import csv
 import os
 
@@ -26,6 +30,7 @@ from scipy.stats import binomtest
 
 RUNS = {"wloss1": "outputs/runs/shipped_vgg19_wloss1/predictions_test.csv",
         "wloss0": "outputs/runs/shipped_vgg19_wloss0/predictions_test.csv"}
+ARM_A, ARM_B = "wloss1", "wloss0"
 DIR_OUT, REC_OUT = "outputs/tables/T2_directional_bias.csv", "outputs/tables/T2_per_class_recall.csv"
 N_BOOT, SEED, GRADES = 2000, 1234, [0, 1, 2, 3, 4]
 
@@ -36,7 +41,7 @@ def load():
         rows = sorted(csv.DictReader(open(path, newline="")), key=lambda r: r["image"])
         data[k] = (np.array([int(r["true_kl"]) for r in rows]), np.array([int(r["pred_kl"]) for r in rows]),
                    np.array([r["patient_id"] for r in rows]), [r["image"] for r in rows])
-    (t1, _, p1, i1), (t0, _, p0, i0) = data["wloss1"], data["wloss0"]
+    (t1, _, p1, i1), (t0, _, p0, i0) = data[ARM_A], data[ARM_B]
     if i1 != i0 or not np.array_equal(t1, t0) or not np.array_equal(p1, p0):
         raise AssertionError("prediction files differ in images, labels or patients")
     return data
@@ -57,16 +62,16 @@ def recall_stats(t, p):
 
 
 def boot(data, fn):
-    t, pats = data["wloss1"][0], data["wloss1"][2]
+    t, pats = data[ARM_A][0], data[ARM_A][2]
     uniq = np.unique(pats)
     idx_of = {u: np.flatnonzero(pats == u) for u in uniq}
     rng = np.random.default_rng(SEED)
-    out = {"wloss1": [], "wloss0": [], "diff": []}
+    out = {ARM_A: [], ARM_B: [], "diff": []}
     for _ in range(N_BOOT):
         idx = np.concatenate([idx_of[u] for u in rng.choice(uniq, size=len(uniq), replace=True)])
-        a, b = fn(t[idx], data["wloss1"][1][idx]), fn(t[idx], data["wloss0"][1][idx])
-        out["wloss1"].append(a)
-        out["wloss0"].append(b)
+        a, b = fn(t[idx], data[ARM_A][1][idx]), fn(t[idx], data[ARM_B][1][idx])
+        out[ARM_A].append(a)
+        out[ARM_B].append(b)
         out["diff"].append({k: a[k] - b[k] for k in a})
     return out
 
@@ -78,17 +83,30 @@ def ci(boots, arm, key):
 
 
 def main():
+    global RUNS, ARM_A, ARM_B, DIR_OUT, REC_OUT
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--runs", nargs=2, default=None, metavar="NAME=RUN_DIR",
+                    help="two arms as name=run_dir (predictions_test.csv inside); differences are first minus second")
+    ap.add_argument("--dir_out", default=DIR_OUT)
+    ap.add_argument("--rec_out", default=REC_OUT)
+    args = ap.parse_args()
+    if args.runs:
+        pairs = [x.split("=", 1) for x in args.runs]
+        RUNS = {k: os.path.join(v, "predictions_test.csv") for k, v in pairs}
+        ARM_A, ARM_B = pairs[0][0], pairs[1][0]
+    DIR_OUT, REC_OUT = args.dir_out, args.rec_out
     data = load()
-    n = len(data["wloss1"][0])
-    obs = {a: direction_stats(data[a][0], data[a][1]) for a in ["wloss1", "wloss0"]}
-    rec = {a: recall_stats(data[a][0], data[a][1]) for a in ["wloss1", "wloss0"]}
+    n = len(data[ARM_A][0])
+    obs = {a: direction_stats(data[a][0], data[a][1]) for a in [ARM_A, ARM_B]}
+    rec = {a: recall_stats(data[a][0], data[a][1]) for a in [ARM_A, ARM_B]}
     bd, br = boot(data, direction_stats), boot(data, recall_stats)
 
     rows = []
-    for arm in ["wloss1", "wloss0", "diff"]:
-        name = {"wloss1": "vgg19_wloss1", "wloss0": "vgg19_wloss0", "diff": "wloss1_minus_wloss0"}[arm]
-        for k in obs["wloss1"]:
-            val = obs["wloss1"][k] - obs["wloss0"][k] if arm == "diff" else obs[arm][k]
+    labels = {ARM_A: ARM_A, ARM_B: ARM_B, "diff": f"{ARM_A}_minus_{ARM_B}"}
+    for arm in [ARM_A, ARM_B, "diff"]:
+        name = labels[arm]
+        for k in obs[ARM_A]:
+            val = obs[ARM_A][k] - obs[ARM_B][k] if arm == "diff" else obs[arm][k]
             lo, hi = ci(bd, arm, k)
             r = dict(model=name, metric=k, value=f"{val:.6f}", ci95_lower=f"{lo:.6f}", ci95_upper=f"{hi:.6f}",
                      ci_method="patient bootstrap, paired" if arm == "diff" else "patient bootstrap",
@@ -104,12 +122,12 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
     rrows = []
-    for arm in ["wloss1", "wloss0", "diff"]:
-        name = {"wloss1": "vgg19_wloss1", "wloss0": "vgg19_wloss0", "diff": "wloss1_minus_wloss0"}[arm]
+    for arm in [ARM_A, ARM_B, "diff"]:
+        name = labels[arm]
         for g in GRADES:
             k = f"recall_kl{g}"
-            support = int((data["wloss1"][0] == g).sum())
-            val = rec["wloss1"][k] - rec["wloss0"][k] if arm == "diff" else rec[arm][k]
+            support = int((data[ARM_A][0] == g).sum())
+            val = rec[ARM_A][k] - rec[ARM_B][k] if arm == "diff" else rec[arm][k]
             lo, hi = ci(br, arm, k)
             method = "patient bootstrap, paired" if arm == "diff" else "Clopper-Pearson exact"
             if arm != "diff":
@@ -121,33 +139,33 @@ def main():
     with open(REC_OUT, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rrows[0])); w.writeheader(); w.writerows(rrows)
 
-    print(f"{'':<26}{'wloss=1 (ordinal)':>26}{'wloss=0 (cross-entropy)':>28}{'difference (paired)':>28}")
+    print(f"{'':<26}{ARM_A:>26}{ARM_B:>28}{'difference (paired)':>28}")
     for k in ["n_errors", "n_over", "n_under", "ratio_under_over", "under_frac_of_errors", "mean_signed_error"]:
         cells = []
-        for arm in ["wloss1", "wloss0", "diff"]:
-            val = obs["wloss1"][k] - obs["wloss0"][k] if arm == "diff" else obs[arm][k]
+        for arm in [ARM_A, ARM_B, "diff"]:
+            val = obs[ARM_A][k] - obs[ARM_B][k] if arm == "diff" else obs[arm][k]
             lo, hi = ci(bd, arm, k)
             f = "{:+.0f}" if arm == "diff" and k.startswith("n_") else "{:.0f}" if k.startswith("n_") else \
                 "{:+.3f}" if arm == "diff" else "{:.3f}"
             cells.append(f"{f.format(val)} [{f.format(lo)}, {f.format(hi)}]")
         print(f"{k:<26}{cells[0]:>26}{cells[1]:>28}{cells[2]:>28}")
-    for arm in ["wloss1", "wloss0"]:
+    for arm in [ARM_A, ARM_B]:
         bt = binomtest(obs[arm]["n_under"], obs[arm]["n_errors"], 0.5)
         print(f"exact binomial, symmetry of {arm}: under {obs[arm]['n_under']} of {obs[arm]['n_errors']} directional errors, "
               f"p = {bt.pvalue:.3g}, under-fraction 95% CI {bt.proportion_ci(0.95, method='exact').low:.3f}-"
               f"{bt.proportion_ci(0.95, method='exact').high:.3f}")
 
-    print(f"\n{'KL':<5}{'support':>9}{'recall wloss=1':>28}{'recall wloss=0':>28}{'difference':>26}")
+    print(f"\n{'KL':<5}{'support':>9}{('recall ' + ARM_A):>28}{('recall ' + ARM_B):>28}{'difference':>26}")
     for g in GRADES:
         k = f"recall_kl{g}"
-        support = int((data["wloss1"][0] == g).sum())
+        support = int((data[ARM_A][0] == g).sum())
         cells = []
-        for arm in ["wloss1", "wloss0"]:
+        for arm in [ARM_A, ARM_B]:
             bt = binomtest(int(round(rec[arm][k] * support)), support, 0.5)
             c = bt.proportion_ci(0.95, method="exact")
             cells.append(f"{rec[arm][k]:.3f} [{c.low:.3f}, {c.high:.3f}]")
         lo, hi = ci(br, "diff", k)
-        cells.append(f"{rec['wloss1'][k] - rec['wloss0'][k]:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+        cells.append(f"{rec[ARM_A][k] - rec[ARM_B][k]:+.3f} [{lo:+.3f}, {hi:+.3f}]")
         print(f"{g:<5}{support:>9}{cells[0]:>28}{cells[1]:>28}{cells[2]:>26}")
     print(f"\nwrote {DIR_OUT} and {REC_OUT}")
 
