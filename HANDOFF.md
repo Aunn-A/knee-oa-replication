@@ -1,11 +1,25 @@
 # Handoff — Chen et al. 2019 replication
 
 Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLAN.md`, `DISCREPANCY_LOG.md`, `PORTING_NOTES.md`.
-Last updated 2026-09-17, commit after `2f9fb75`. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
+Last updated 2026-09-19, after wm04 seed 1. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
 
 ## Current stage
-Stage 3 (port) complete. **Stage 4 (Target A) in progress: seed 0 trained and evaluated; seeds 1-4 not started.**
-Seed 0 (`outputs/runs/e50a1c6e6461/0/`, best val 0.6610 at epoch 4): test accuracy 0.6636 [0.6395, 0.6884], MAE 0.3913, MSE 0.5048, QWK 0.8214, macro-F1 0.6397. Inside the week-3 gate (0.64-0.72); the paper's 0.697 is outside our CI.
+Stage 4 in progress, **paused at the user's request (laptop shutdown)**. Nothing is running.
+
+Completed runs (VGG-19, 16 epochs, batch 24, SGD lr 5e-4, ordinal loss; one test evaluation each):
+
+| run | matrix | seed | val peak (epoch) | test accuracy | MAE | MSE | QWK |
+|---|---|---|---|---|---|---|---|
+| `outputs/runs/e50a1c6e6461/0` | wm04 | 0 | 0.6610 (4) | 0.6636 [0.6395, 0.6884] | 0.3913 | 0.5048 | 0.8214 |
+| `outputs/runs/e50a1c6e6461/1` | wm04 | 1 | 0.6538 (8) | 0.6793 [0.6570, 0.7017] | 0.3527 | 0.4179 | 0.8449 |
+| `outputs/runs/61715240c972/0` | wm02 | 0 | 0.6550 (7) | 0.6878 [0.6643, 0.7114] | 0.3623 | 0.4638 | 0.8394 |
+
+**Still to run (3 runs, about 2.5 h each on MPS):** wm04 seed 2, wm02 seed 1, wm02 seed 2. Then the 3-seed paired
+comparison, the first seed-to-seed sigma estimate, and a check of sigma against `outputs/tables/T2_power_analysis.csv`.
+
+Key finding **F4 is PROVISIONAL** and needs those runs: on seed 0 wm02 beat wm04 and fit the published numbers, but wm04
+seed 1 (0.6793) already lands between the two seed-0 results, so the two arms may overlap once sigma is known. Do not
+cite F4 as settled until 3 seeds per arm are in.
 
 ## Done
 - **Stage 0:** scaffold; authors' code pinned as submodule `external/GradingKneeOA` @ `dc19c24` (read-only).
@@ -30,14 +44,16 @@ Seed 0 (`outputs/runs/e50a1c6e6461/0/`, best val 0.6610 at epoch 4): test accura
 
 ## Exact next prompt
 ```
-Read HANDOFF.md and CLAUDE.md. Before any training, write and commit ANALYSIS_PLAN.md from
-REPLICATION_PLAN.md section 6 (primary outcome, comparisons, CI method, week-3 gate 0.64-0.72).
-Then run a SMOKE TEST ONLY of src/train/train.py on MPS: --seed 0 --matrix wm04 --num_epoch 2
---batch_size 24 --data_dir data/interim/kneeKL224 (ImageNet VGG-19 weights will download, ~550 MB;
-tell me before downloading). Do not evaluate the test set. Report per-epoch wall time, train/val loss
-and accuracy from log.csv, whether training loss decreased, and whether MPS emitted non-determinism
-warnings. Estimate total time for 16 epochs x 5 seeds on MPS, then STOP for my compute decision.
-Commit and push the smoke-run log (not the checkpoint).
+Read HANDOFF.md and CLAUDE.md. Resume Stage 4: run the three remaining runs sequentially with
+./scripts_run_seed.sh (trains then evaluates once on test, ~2.5 h each):
+  ./scripts_run_seed.sh wm04 2
+  ./scripts_run_seed.sh wm02 1
+  ./scripts_run_seed.sh wm02 2
+Report each seed's headline metrics as it finishes and commit after each, so a crash loses at most one run.
+After all six runs: mean and SD of test accuracy per arm, the paired 3-seed difference with CI, the
+measured seed-to-seed sigma, whether that sigma matches the assumptions in T2_power_analysis.csv (rerun
+power_analysis.py with --sigma set to it), and whether F4 survives 3 seeds per arm. Then update F4's
+PROVISIONAL status, D2 and D11 accordingly.
 ```
 
 ## Discrepancy items (DISCREPANCY_LOG.md)
