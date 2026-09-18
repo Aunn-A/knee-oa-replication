@@ -1,0 +1,15 @@
+{
+  "batch_size": 24,
+  "data_dir": "data/interim/kneeKL224",
+  "depth": "19",
+  "lr": 0.0005,
+  "lr_decay_epoch": 5,
+  "matrix": "wm02",
+  "net_type": "vgg",
+  "num_class": 5,
+  "num_epoch": 16,
+  "optim": "SGD",
+  "pretrained": true,
+  "weight_decay": 0.0005,
+  "wloss": 1
+}

@@ -11,9 +11,9 @@ vgg19_wloss0,n_under,344.000000,308.975000,382.000000,patient bootstrap,,,1656
 vgg19_wloss0,under_frac_of_errors,0.675835,0.633257,0.716356,Clopper-Pearson exact,1.55e-15,,1656
 vgg19_wloss0,ratio_under_over,2.084848,1.714265,2.549322,patient bootstrap,,,1656
 vgg19_wloss0,mean_signed_error,-0.129831,-0.166063,-0.092995,patient bootstrap,,,1656
-wloss1_minus_wloss0,n_errors,-6.000000,-43.000000,30.000000,"patient bootstrap, paired",,False,1656
-wloss1_minus_wloss0,n_over,91.000000,65.000000,118.000000,"patient bootstrap, paired",,True,1656
-wloss1_minus_wloss0,n_under,-97.000000,-123.000000,-73.000000,"patient bootstrap, paired",,True,1656
-wloss1_minus_wloss0,under_frac_of_errors,-0.184781,-0.223721,-0.146746,"patient bootstrap, paired",,True,1656
-wloss1_minus_wloss0,ratio_under_over,-1.120005,-1.486041,-0.845478,"patient bootstrap, paired",,True,1656
-wloss1_minus_wloss0,mean_signed_error,0.137077,0.110492,0.164855,"patient bootstrap, paired",,True,1656
+vgg19_wloss1_minus_vgg19_wloss0,n_errors,-6.000000,-43.000000,30.000000,"patient bootstrap, paired",,False,1656
+vgg19_wloss1_minus_vgg19_wloss0,n_over,91.000000,65.000000,118.000000,"patient bootstrap, paired",,True,1656
+vgg19_wloss1_minus_vgg19_wloss0,n_under,-97.000000,-123.000000,-73.000000,"patient bootstrap, paired",,True,1656
+vgg19_wloss1_minus_vgg19_wloss0,under_frac_of_errors,-0.184781,-0.223721,-0.146746,"patient bootstrap, paired",,True,1656
+vgg19_wloss1_minus_vgg19_wloss0,ratio_under_over,-1.120005,-1.486041,-0.845478,"patient bootstrap, paired",,True,1656
+vgg19_wloss1_minus_vgg19_wloss0,mean_signed_error,0.137077,0.110492,0.164855,"patient bootstrap, paired",,True,1656

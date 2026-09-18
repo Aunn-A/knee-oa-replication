@@ -28,9 +28,9 @@ import os
 import numpy as np
 from scipy.stats import binomtest
 
-RUNS = {"wloss1": "outputs/runs/shipped_vgg19_wloss1/predictions_test.csv",
-        "wloss0": "outputs/runs/shipped_vgg19_wloss0/predictions_test.csv"}
-ARM_A, ARM_B = "wloss1", "wloss0"
+RUNS = {"vgg19_wloss1": "outputs/runs/shipped_vgg19_wloss1/predictions_test.csv",
+        "vgg19_wloss0": "outputs/runs/shipped_vgg19_wloss0/predictions_test.csv"}
+ARM_A, ARM_B = "vgg19_wloss1", "vgg19_wloss0"
 DIR_OUT, REC_OUT = "outputs/tables/T2_directional_bias.csv", "outputs/tables/T2_per_class_recall.csv"
 N_BOOT, SEED, GRADES = 2000, 1234, [0, 1, 2, 3, 4]
 
