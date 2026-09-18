@@ -1,0 +1,19 @@
+model,metric,value,ci95_lower,ci95_upper,ci_method,exact_binomial_p,ci_excludes_zero,n_images
+wm04_seed0,n_errors,557.000000,515.975000,597.025000,patient bootstrap,,,1656
+wm04_seed0,n_over,157.000000,131.000000,182.000000,patient bootstrap,,,1656
+wm04_seed0,n_under,400.000000,364.000000,439.000000,patient bootstrap,,,1656
+wm04_seed0,under_frac_of_errors,0.718133,0.678781,0.755152,Clopper-Pearson exact,1.89e-25,,1656
+wm04_seed0,ratio_under_over,2.547771,2.112312,3.150886,patient bootstrap,,,1656
+wm04_seed0,mean_signed_error,-0.176329,-0.213179,-0.141304,patient bootstrap,,,1656
+wm02_seed0,n_errors,517.000000,478.000000,556.000000,patient bootstrap,,,1656
+wm02_seed0,n_over,247.000000,216.975000,277.000000,patient bootstrap,,,1656
+wm02_seed0,n_under,270.000000,239.000000,303.000000,patient bootstrap,,,1656
+wm02_seed0,under_frac_of_errors,0.522244,0.478198,0.566034,Clopper-Pearson exact,0.333,,1656
+wm02_seed0,ratio_under_over,1.093117,0.907141,1.323328,patient bootstrap,,,1656
+wm02_seed0,mean_signed_error,-0.020531,-0.056778,0.015700,patient bootstrap,,,1656
+wm04_seed0_minus_wm02_seed0,n_errors,40.000000,3.975000,74.025000,"patient bootstrap, paired",,True,1656
+wm04_seed0_minus_wm02_seed0,n_over,-90.000000,-115.000000,-66.000000,"patient bootstrap, paired",,True,1656
+wm04_seed0_minus_wm02_seed0,n_under,130.000000,104.000000,156.000000,"patient bootstrap, paired",,True,1656
+wm04_seed0_minus_wm02_seed0,under_frac_of_errors,0.195889,0.161429,0.232371,"patient bootstrap, paired",,True,1656
+wm04_seed0_minus_wm02_seed0,ratio_under_over,1.454653,1.106299,1.929570,"patient bootstrap, paired",,True,1656
+wm04_seed0_minus_wm02_seed0,mean_signed_error,-0.155797,-0.181763,-0.129816,"patient bootstrap, paired",,True,1656

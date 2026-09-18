@@ -1,0 +1,16 @@
+model,kl_grade,support,recall,ci95_lower,ci95_upper,ci_method,ci_excludes_zero
+wm04_seed0,0,639,0.874804,0.846620,0.899466,Clopper-Pearson exact,
+wm04_seed0,1,296,0.307432,0.255340,0.363429,Clopper-Pearson exact,
+wm04_seed0,2,447,0.563758,0.516372,0.610295,Clopper-Pearson exact,
+wm04_seed0,3,223,0.748879,0.686630,0.804383,Clopper-Pearson exact,
+wm04_seed0,4,51,0.588235,0.441693,0.724157,Clopper-Pearson exact,
+wm02_seed0,0,639,0.834116,0.802963,0.862142,Clopper-Pearson exact,
+wm02_seed0,1,296,0.263514,0.214229,0.317601,Clopper-Pearson exact,
+wm02_seed0,2,447,0.693512,0.648475,0.735967,Clopper-Pearson exact,
+wm02_seed0,3,223,0.798206,0.739462,0.848837,Clopper-Pearson exact,
+wm02_seed0,4,51,0.784314,0.646786,0.887109,Clopper-Pearson exact,
+wm04_seed0_minus_wm02_seed0,0,639,0.040689,0.016340,0.065504,"patient bootstrap, paired",True
+wm04_seed0_minus_wm02_seed0,1,296,0.043919,-0.021815,0.111120,"patient bootstrap, paired",False
+wm04_seed0_minus_wm02_seed0,2,447,-0.129754,-0.176724,-0.084439,"patient bootstrap, paired",True
+wm04_seed0_minus_wm02_seed0,3,223,-0.049327,-0.096642,-0.004629,"patient bootstrap, paired",True
+wm04_seed0_minus_wm02_seed0,4,51,-0.196078,-0.333333,-0.071429,"patient bootstrap, paired",True
