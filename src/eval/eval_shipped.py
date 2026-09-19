@@ -218,7 +218,7 @@ def main():
                                   ci95_upper="", value_3dp="", filename_claim="", matches_filename_3dp="",
                                   paper_value="", paper_inside_ci="", true_kl=i, pred_kl=j,
                                   n_images=len(yt), n_patients=len(np.unique(pats))))
-        if split == "test":
+        if split in ("test", "auto_test"):
             fig_cm, fig_m, fig_ci = c, m, ci
 
         print(f"\n== {split}: {len(yt)} images, {len(np.unique(pats))} patients")

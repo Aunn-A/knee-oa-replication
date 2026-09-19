@@ -40,7 +40,11 @@ Stage 4 complete: **six training runs done, nothing running.** Target B (ordinal
   - The paper's model is **not** the shipped VGG-19 (D4, case iii).
 
 ## Next
-1. **Target B** (pre-specified primary comparison, ANALYSIS_PLAN amendment 1): ordinal wm04 vs cross-entropy, matched seeds, `--wloss 0` for the
+0. **Target E is DONE** (evaluation only): all four checkpoints scored on auto_test (1,526 knees, 811 patients; 130 test knees absent per D12).
+   auto_test vs manual test accuracy: shipped wloss=1 0.7038 vs 0.6963 (+0.008); shipped wloss=0 0.6920 vs 0.6926 (-0.001);
+   our wm04 seed 0 0.6710 vs 0.6636 (+0.007); our wm02 seed 1 0.6868 vs 0.6866 (0.000). Tables `T1_targetE_*_eval_auto.csv`.
+   **No drop from automatic localisation** - see the write-up note still to be done.
+1. **Target B** (NOT started, queued; pre-specified primary comparison, ANALYSIS_PLAN amendment 1): ordinal wm04 vs cross-entropy, matched seeds, `--wloss 0` for the
    CE arm. The wm04 arm above already supplies 3 seeds; only the CE arm needs running (3 runs, ~2.5 h each). Primary outcomes are the under-call
    share and MSE, both adequately powered at 3–4 seeds at the measured sigma; accuracy stays descriptive and underpowered.
 2. Stage 5: `src/eval/bootstrap.py` (stratified patient-level), `src/report/compare_to_paper.py`, tables T1/T_comparison.
