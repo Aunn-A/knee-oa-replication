@@ -77,6 +77,28 @@ pre-specified as a directional comparison of the under-call share across the fou
 matched seeds and bootstrap CIs. The weight matrix behind the authors' shipped checkpoint is unrecorded (D11), so
 this cannot be settled from released files.
 
+## Amendment 2, 2026-09-20: stated scope reduction
+
+**Dropped: Target D (architecture comparison) and the remaining weight matrices wm01 and wm03 (the rest of Target C).**
+
+**Reason.** Compute budget on consumer hardware. Each run is 16 epochs at about 2.5 hours on Apple MPS (`outputs/tables/T0_compute_budget.csv`),
+and the machine has hung twice during training in two days (DISCREPANCY_LOG, Run incidents), costing a further restart each time. Target D as
+specified in REPLICATION_PLAN section 4 is 7 architectures; at 3 seeds each that is 21 runs, about 53 hours. Completing Target C would add 6 more
+runs (wm01 and wm03, 3 seeds each), about 15 hours. Neither fits the remaining two days alongside Target B, which carries the paper's actual claim.
+
+**What is lost, and what covers part of it.** Target D's question — which architecture grades best — is partly answered by evidence we already
+have: the authors' released checkpoint filenames encode validation accuracy, test accuracy and test MSE for all 13 architecture/loss pairs, which
+we decoded and analysed in `outputs/tables/T0_shipped_checkpoints.csv` and tested in `T1_shipped_signtest.csv`. Those are the authors' own single
+runs, with no seed replication and values rounded to 3 decimals, so they are weaker than our own runs would be, and on our measured sigma of 0.0066
+(F5) most of the gaps between architectures there are not separable from noise. They do establish the ordering the paper reports and that VGG-19 is
+the best of the 13. For Target C, the two matrices we did run (wm04, wm02) already show no separable difference at 3 seeds (F4); wm01 and wm03 are
+both symmetric, so the mechanism question F2 raises about asymmetry stays open rather than being answered.
+
+**This is a stated omission, not a silent one.** The final report must list Target D and the wm01/wm03 cells as not attempted, with this reason,
+and must not present the shipped-checkpoint analysis as a substitute for running them.
+
+**Unchanged:** Target A (done, 3 seeds), Target B (the confirmatory comparison, next), Target E (auto_test, evaluation only, no training).
+
 ## Unchanged from REPLICATION_PLAN section 6
 
 Primary dataset and split as released; patient-level bootstrap (2,000 resamples) for all CIs; the test set is
