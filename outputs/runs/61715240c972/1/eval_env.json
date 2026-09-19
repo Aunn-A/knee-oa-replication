@@ -1,0 +1,14 @@
+{
+  "python": "3.14.6",
+  "torch": "2.14.0",
+  "torchvision": "0.29.0",
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "device": "cpu",
+  "seed": 0,
+  "bootstrap": {
+    "n": 2000,
+    "seed": 1234,
+    "unit": "patient"
+  }
+}
