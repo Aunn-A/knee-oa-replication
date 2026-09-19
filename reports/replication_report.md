@@ -47,3 +47,59 @@ this grade and still report about 70% overall accuracy, and the published result
 radiographic stage and also the grade on which human readers agree least, so some of this failure is likely label noise rather than model error;
 our own runs will report per-class recall alongside the aggregates. This is an observation about what aggregate metrics hide, not a claim about
 clinical utility, which this replication does not evaluate.
+
+### Target A and the weight-matrix comparison: six runs (draft)
+
+We trained VGG-19 under the authors' `train_kl.sh` configuration (16 epochs, batch 24, SGD lr 5×10⁻⁴, momentum 0.9, weight decay 5×10⁻⁴, learning
+rate ×0.8 every 5 epochs, ImageNet initialisation, checkpoint selected on validation accuracy) with the ordinal loss under two weight matrices:
+wm04, which the paper credits, and wm02, which the released code trains by default (DISCREPANCY_LOG D2). Three seeds each; each selected
+checkpoint was evaluated once on the 1,656-image test set.
+
+| Arm | Seed | Val peak (epoch) | Test accuracy | MAE | MSE | QWK | Macro-F1 |
+|---|---|---|---|---|---|---|---|
+| wm04 | 0 | 0.6610 (4) | 0.6636 [0.6395, 0.6884] | 0.3913 | 0.5048 | 0.8214 | 0.6397 |
+| wm04 | 1 | 0.6538 (8) | 0.6793 [0.6570, 0.7017] | 0.3527 | 0.4179 | 0.8449 | 0.6389 |
+| wm04 | 2 | 0.6574 (14) | 0.6751 [0.6504, 0.6987] | 0.3696 | 0.4601 | 0.8357 | 0.6763 |
+| **wm04** | **mean ± SD** | | **0.6727 ± 0.0081** | 0.3712 ± 0.0194 | 0.4610 ± 0.0435 | 0.8340 ± 0.0118 | |
+| wm02 | 0 | 0.6550 (7) | 0.6878 [0.6643, 0.7114] | 0.3623 | 0.4638 | 0.8394 | 0.6745 |
+| wm02 | 1 | 0.6743 (6) | 0.6866 [0.6612, 0.7101] | 0.3635 | 0.4662 | 0.8395 | 0.6594 |
+| wm02 | 2 | 0.6646 (7) | 0.6793 [0.6546, 0.7041] | 0.3841 | 0.5157 | 0.8226 | 0.6494 |
+| **wm02** | **mean ± SD** | | **0.6846 ± 0.0046** | 0.3700 ± 0.0122 | 0.4819 ± 0.0293 | 0.8338 ± 0.0097 | |
+
+Against the paper's 69.7% accuracy and 0.344 MAE: our wm04 arm, the configuration the paper describes, reaches 0.6727 ± 0.0081, about 1.9 standard
+deviations below the reported accuracy, and 0.3712 ± 0.0194 MAE. Both arms fall inside the pre-registered acceptance window of 0.64–0.72
+(ANALYSIS_PLAN, week-3 gate). We therefore reproduce the published result approximately but do not match it: the gap of roughly 2.4 accuracy points
+is larger than our seed noise and remains unexplained, with the loss matrix ruled out as its cause below.
+
+**Retraction of a provisional finding.** An earlier version of this analysis, based on a single seed per arm, reported that wm02 outperformed wm04
+(accuracy +0.0242, patient-bootstrap CI excluding zero) and inferred that the released checkpoints, and by extension the published result, had most
+likely been trained with wm02. **That finding is withdrawn.** At three seeds per arm the paired difference is +0.0119 (95% CI −0.0148 to +0.0386,
+p = 0.196), and MAE, MSE and QWK show no difference at all, with MSE nominally favouring wm04. The per-seed accuracy differences were +0.0242,
++0.0072 and +0.0042: the seed-0 comparison was the largest of the three, and its confidence interval excluded zero only because that interval
+covered test-set sampling and not training variance, which is the dominant source here. The two arms also overlap on per-image agreement with the
+authors' shipped checkpoint (wm02 80.8% ± 2.1, wm04 77.1% ± 1.5). The correct conclusion is that this design cannot separate the two matrices:
+detecting a difference of +0.0119 at 80% power would require about 29 seeds per arm. Which matrix produced the released checkpoints remains unknown
+(D11), while D2's substantive point stands — the released code trains wm02 while the paper credits wm04, and no released artefact settles the
+question. The retracted claim was ours, not the authors', and it is recorded in full in DISCREPANCY_LOG F4.
+
+**Methods note: two interrupted runs.** The wm02 seed 1 run was abandoned at epoch 6 of 16 when a runaway process on the training machine drove the
+load average to 19 and the machine had to be rebooted; because our training loop has no resume support, that seed was retrained from epoch 0, and
+the restarted run reproduced the abandoned run's first seven epochs exactly (validation accuracy and training loss identical to 1×10⁻¹², confirming
+that seeding is deterministic across restarts on this hardware). The wm02 seed 2 run was truncated by a second unexpected reboot after epoch 15 of
+16; its selected checkpoint (epoch 7, the best of the 15 completed epochs) had already been written and was evaluated normally, so that run is
+reported on 15 epochs rather than 16. Epochs 10–14 scored 0.631–0.650 on validation, below the selected epoch's 0.6646, so the missing epoch was
+unlikely to have changed the selection, though this cannot be excluded. Both incidents are recorded in DISCREPANCY_LOG under Run incidents, and the
+abandoned run's partial log is kept at `outputs/runs/incidents/`.
+
+### Run-to-run variance and what it means for this benchmark (draft)
+
+These six runs give the first measurement of seed-to-seed variance for this pipeline: pooled σ = 0.0066 test accuracy, or about 11 of 1,656 images
+(wm04 0.0081, wm02 0.0046). The original training script sets no seed at all (D6), so the published single number carries variance of this order
+that was never quantified. Placed against the published progression on this test set — Chen et al. 69.69%, Yong et al. DenseNet-161-ORM 70.23%,
+OsteoHRNet 71.74%, each reported as a single number — the Chen-to-Yong improvement of 0.54 points is smaller than one standard deviation of our
+run-to-run noise, while the 2.05-point gap to OsteoHRNet is about three. Two of our own wm04 seeds differ by 1.57 points with nothing changed but
+the seed. None of the three papers reports repeated runs, seed variance or confidence intervals; that is the convention on this benchmark rather
+than a fault of any one paper, and our σ was measured on different hardware and one architecture, so it cannot be transferred to their results. The
+point is narrower and still worth making: on this dataset and split, differences below roughly 0.7 accuracy points cannot be distinguished from
+seed noise, and improvements of that size are reported in the literature without the information a reader would need to judge them. Every accuracy
+we report carries both a seed standard deviation and a patient-level confidence interval for that reason (DISCREPANCY_LOG F5).

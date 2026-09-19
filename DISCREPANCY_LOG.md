@@ -102,6 +102,40 @@ Evidence: `outputs/tables/T2_per_class_recall.csv` (`src/eval/error_structure.py
   Target A runs must report per-class recall alongside accuracy. This is a comment on what the metric hides, not evidence about clinical utility,
   which this project does not test.
 
+## Key finding F5: run-to-run variance on this benchmark is larger than the margins separating published results
+
+Evidence: six runs, identical configuration apart from the loss matrix and the seed (`outputs/tables/T1_target_wm0*_eval_seed*.csv`,
+F4 table). `[DATA]` for our sigma; `[3P]` for the published ladder; `[INF]` for the comparison between them.
+
+**Measured seed-to-seed SD of test accuracy, the first for this pipeline (D6):** wm04 0.0081 (0.6636 / 0.6793 / 0.6751), wm02 0.0046
+(0.6878 / 0.6866 / 0.6793), **pooled sigma = 0.0066**, i.e. 0.66 accuracy points, or about 11 of the 1,656 test images. Across all six runs the
+spread is 0.6636 to 0.6878, a range of 2.4 points. Other metrics vary more in relative terms: MAE SD 0.0194 / 0.0122, MSE SD 0.0435 / 0.0293,
+QWK SD 0.0118 / 0.0097.
+
+**Set against the published progression on this test set** (all `[3P]`, each a single reported number):
+
+| Model | Reported accuracy | Gap to Chen | In units of our sigma |
+|---|---|---|---|
+| Chen et al. 2019, VGG-19 + ordinal loss | 69.69% | — | — |
+| Yong et al., DenseNet-161-ORM | 70.23% | +0.54 pts | **0.8 sigma** |
+| OsteoHRNet | 71.74% | +2.05 pts | 3.1 sigma |
+
+The Chen-to-Yong improvement of 0.54 points is **smaller than one standard deviation of run-to-run noise** in our hands. Two of our own wm04 seeds
+differ by 1.57 points, three times that margin, with nothing changed but the seed. The Chen-to-OsteoHRNet gap of 2.05 points is larger, about
+3 sigma, so it is less likely to be noise, though a single run of each still cannot show that.
+
+**None of these three papers reports seed variance, repeated runs, or confidence intervals** — each states one number per model. That is the
+convention on this benchmark, and it is what makes small reported gains impossible for a reader to interpret: there is no published quantity
+against which to judge whether a 0.5-point improvement exceeds the variability of the training procedure that produced it.
+
+**Stated carefully.** This is a limitation of the benchmark's reporting conventions, not an accusation against any paper. Our sigma was measured
+on our pipeline, on Apple MPS with torch 2.14, using one architecture (VGG-19); DenseNet-161 and HRNet may well be more or less stable, and the
+authors' CUDA training may have had different variance. We cannot compute anyone else's sigma, and we do not claim their results are wrong. What
+we can say is that on this dataset and split, with this architecture, differences below roughly 0.7 accuracy points are not distinguishable from
+seed noise, and the literature reports differences of that size as improvements. A single reported number is compatible with a range of at least
++/- 0.7 points, which the reader is never shown. Recommendation for our own report: no accuracy comparison on this benchmark should be made
+without repeated seeds, and every metric we publish carries both a seed SD and a patient-level CI.
+
 ## Key finding F4 (RESOLVED at 3 seeds per arm: NOT SUPPORTED as originally stated): wm02 vs wm04
 
 Evidence: `outputs/tables/T1_targetA_eval_seed0.csv`, `T1_targetC_eval_wm02_seed0.csv`, `T2_targetC_directional_seed0.csv`,
