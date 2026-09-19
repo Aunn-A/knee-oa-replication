@@ -138,6 +138,13 @@ still unmeasured (D6), so part of the +0.0242 may be run-to-run noise. Confirmat
 - wm04 is asymmetric only in the KL0/KL1 pair: `W[0][1] = 3`, `W[1][0] = 4` (`loss_util.py:34-35`); every other off-diagonal pair is symmetric. `[CODE]`
 - The repo README says the Mendeley archive also ships the "best models" (`README.md:15`). If `wm04/0.697-0.344.pth` is present, it can be evaluated directly as a check independent of retraining. `[CODE]`, to confirm at Stage 1.
 
+## Run incidents
+
+- **2026-09-19, wm02 seed 1, first attempt abandoned.** The run reached epoch 6 of 16 (best val accuracy 0.6743) and then stalled with no CPU
+  progress for 40 minutes: a runaway process drove the load average to 19, the machine became unresponsive and was rebooted. The training loop has
+  no resume support, so the run was restarted from epoch 0 rather than resumed; its partial log is kept at
+  `outputs/runs/incidents/wm02_seed1_stalled_log.csv` and its 544 MB checkpoint was deleted. No completed run was affected.
+
 ## Data acquisition
 
 | Field | Value |
