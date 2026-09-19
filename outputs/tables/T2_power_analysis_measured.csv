@@ -1,0 +1,17 @@
+table,metric,effect,seeds,seed_sd,sd_in_test_images,mps_hours_both_arms,power,alpha
+max_detectable_sd,accuracy,0.0119,3,0.00189,3.1,14.3,0.8,0.05
+max_detectable_sd,accuracy,0.0119,5,0.00707,11.7,23.8,0.8,0.05
+max_detectable_sd,accuracy,0.0119,10,0.01195,19.8,47.6,0.8,0.05
+max_detectable_sd,accuracy,0.0119,20,0.01802,29.8,95.1,0.8,0.05
+max_detectable_sd,accuracy,0.0119,50,0.02944,48.8,237.9,0.8,0.05
+seeds_required,accuracy,0.0119,3,0.0020,3.3,14.3,0.8,0.05
+seeds_required,accuracy,0.0119,4,0.0050,8.3,19.0,0.8,0.05
+seeds_required,accuracy,0.0119,6,0.0075,12.4,28.5,0.8,0.05
+seeds_required,accuracy,0.0119,8,0.0100,16.6,38.1,0.8,0.05
+seeds_required,accuracy,0.0119,15,0.0150,24.8,71.4,0.8,0.05
+seeds_required,accuracy,0.0119,25,0.0200,33.1,118.9,0.8,0.05
+observed_effects,accuracy,+0.0036,29,0.0066,10.9,138.0,0.8,0.05
+observed_effects,mse,+0.0223,3,0.0066,10.9,14.3,0.8,0.05
+observed_effects,distant_share_of_errors,+0.0214,4,0.0066,10.9,19.0,0.8,0.05
+observed_effects,under_call_share,+0.1850,4,0.0066,10.9,19.0,0.8,0.05
+observed_effects,mae,+0.0103,6,0.0066,10.9,28.5,0.8,0.05
