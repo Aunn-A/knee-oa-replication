@@ -12,14 +12,16 @@ Completed runs (VGG-19, 16 epochs, batch 24, SGD lr 5e-4, ordinal loss; one test
 |---|---|---|---|---|---|---|---|
 | `outputs/runs/e50a1c6e6461/0` | wm04 | 0 | 0.6610 (4) | 0.6636 [0.6395, 0.6884] | 0.3913 | 0.5048 | 0.8214 |
 | `outputs/runs/e50a1c6e6461/1` | wm04 | 1 | 0.6538 (8) | 0.6793 [0.6570, 0.7017] | 0.3527 | 0.4179 | 0.8449 |
+| `outputs/runs/e50a1c6e6461/2` | wm04 | 2 | 0.6574 (14) | 0.6751 [0.6504, 0.6987] | 0.3696 | 0.4601 | 0.8357 |
 | `outputs/runs/61715240c972/0` | wm02 | 0 | 0.6550 (7) | 0.6878 [0.6643, 0.7114] | 0.3623 | 0.4638 | 0.8394 |
 
-**Still to run (3 runs, about 2.5 h each on MPS):** wm04 seed 2, wm02 seed 1, wm02 seed 2. Then the 3-seed paired
+**wm04 arm complete (3 seeds): mean accuracy 0.6727, SD 0.0081** (MAE 0.3712 ± 0.0194, MSE 0.4610 ± 0.0435, QWK 0.8340 ± 0.0118).
+**Still to run (2 runs, about 2.5 h each on MPS):** wm02 seed 1, wm02 seed 2. Then the 3-seed paired
 comparison, the first seed-to-seed sigma estimate, and a check of sigma against `outputs/tables/T2_power_analysis.csv`.
 
-Key finding **F4 is PROVISIONAL** and needs those runs: on seed 0 wm02 beat wm04 and fit the published numbers, but wm04
-seed 1 (0.6793) already lands between the two seed-0 results, so the two arms may overlap once sigma is known. Do not
-cite F4 as settled until 3 seeds per arm are in.
+Key finding **F4 is PROVISIONAL**. With the wm04 arm complete, wm02 seed 0 (0.6878) sits **above all three wm04 seeds**
+(0.6636, 0.6793, 0.6751) but only 0.0085 above the wm04 best, while measured wm04 seed SD is 0.0081 — roughly one SD.
+The wm02 arm's own 3 seeds decide whether F4 survives. Do not cite F4 as settled until then.
 
 ## Done
 - **Stage 0:** scaffold; authors' code pinned as submodule `external/GradingKneeOA` @ `dc19c24` (read-only).
@@ -46,7 +48,6 @@ cite F4 as settled until 3 seeds per arm are in.
 ```
 Read HANDOFF.md and CLAUDE.md. Resume Stage 4: run the three remaining runs sequentially with
 ./scripts_run_seed.sh (trains then evaluates once on test, ~2.5 h each):
-  ./scripts_run_seed.sh wm04 2
   ./scripts_run_seed.sh wm02 1
   ./scripts_run_seed.sh wm02 2
 Report each seed's headline metrics as it finishes and commit after each, so a crash loses at most one run.
