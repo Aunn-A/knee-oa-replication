@@ -103,3 +103,27 @@ than a fault of any one paper, and our σ was measured on different hardware and
 point is narrower and still worth making: on this dataset and split, differences below roughly 0.7 accuracy points cannot be distinguished from
 seed noise, and improvements of that size are reported in the literature without the information a reader would need to judge them. Every accuracy
 we report carries both a seed standard deviation and a patient-level confidence interval for that reason (DISCREPANCY_LOG F5).
+
+### Target E: the cost of automatic joint localisation (draft)
+
+The release includes `auto_test`, the test radiographs re-cropped by the authors' Stage-1 detector rather than from manual annotations. It contains
+1,526 of the 1,656 test knees; the missing 130 are 17 patients for whom the detector found no knee and 96 for whom it found one (DISCREPANCY_LOG
+D12). We evaluated four checkpoints on both folds: the two shipped VGG-19 models and our best-by-validation wm04 and wm02 runs.
+
+Compared fold against fold, three of the four score marginally *higher* on the automatically cropped images (shipped wloss=1 0.7038 versus 0.6963;
+our wm04 0.6710 versus 0.6636), which would perversely suggest that automating localisation improves grading. It does not: the two folds contain
+different knees. Restricting both to the 1,430 knees present in each with a known side gives a like-for-like comparison, and the difference
+vanishes — paired differences of +0.0014, −0.0049, +0.0014 and −0.0056, every 95% patient-bootstrap interval containing zero and every point
+estimate below 0.6 accuracy points, comfortably inside the seed noise of 0.0066 we measured (Table T1_targetE_auto_vs_manual).
+
+The whole-fold gain is a selection effect. Scoring the manual crops alone, grouped by what the detector achieved on that patient, every model
+grades the fully detected patients best and the partially detected ones 4 to 7 accuracy points worse on identical images (for the shipped wloss=1
+checkpoint, 0.7042 against 0.6615). The knees the detector missed were the harder ones, consistent with our earlier observation that its failures
+cluster by patient and so point to whole-radiograph causes such as image quality or positioning (D13). `auto_test` is therefore a slightly easier
+subset, and that, not better cropping, is what lifts its numbers.
+
+The conclusion for the fully automatic pipeline is favourable but should be stated precisely. On the knees the detector finds, its crops cost
+nothing measurable relative to manual annotation at this sample size. The cost of automation appears instead as coverage: 7.9% of knees receive no
+prediction at all, and they are disproportionately the difficult cases, so a deployed system would need to route them to a human reader. The paper
+reports no `auto_test` result for the grading stage (R10 in our reproduction target map was a gap), so this comparison is new rather than a
+replication of a published number.

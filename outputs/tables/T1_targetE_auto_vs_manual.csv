@@ -1,0 +1,37 @@
+run,metric,value,detail
+shipped_wloss1,manual_all_1656,0.696256,
+shipped_wloss1,auto_all_1526,0.703801,
+shipped_wloss1,naive_difference,0.007545,confounded: different knees
+shipped_wloss1,manual_matched_1430,0.704196,
+shipped_wloss1,auto_matched_1430,0.705594,
+shipped_wloss1,matched_difference,0.001399,"paired 95% CI [-0.0147, 0.0175]"
+shipped_wloss1,manual_acc_knees_both_crops_found,0.704196,"715 patients, 1430 knees"
+shipped_wloss1,manual_acc_patients_one_crop_found,0.661458,"96 patients, both knees"
+shipped_wloss1,manual_acc_patients_no_crop_found,0.558824,"17 patients, 34 knees"
+shipped_wloss0,manual_all_1656,0.692633,
+shipped_wloss0,auto_all_1526,0.692005,
+shipped_wloss0,naive_difference,-0.000628,confounded: different knees
+shipped_wloss0,manual_matched_1430,0.700699,
+shipped_wloss0,auto_matched_1430,0.695804,
+shipped_wloss0,matched_difference,-0.004895,"paired 95% CI [-0.0210, 0.0112]"
+shipped_wloss0,manual_acc_knees_both_crops_found,0.700699,"715 patients, 1430 knees"
+shipped_wloss0,manual_acc_patients_one_crop_found,0.635417,"96 patients, both knees"
+shipped_wloss0,manual_acc_patients_no_crop_found,0.676471,"17 patients, 34 knees"
+ours_wm04_seed0,manual_all_1656,0.663647,
+ours_wm04_seed0,auto_all_1526,0.671035,
+ours_wm04_seed0,naive_difference,0.007388,confounded: different knees
+ours_wm04_seed0,manual_matched_1430,0.673427,
+ours_wm04_seed0,auto_matched_1430,0.674825,
+ours_wm04_seed0,matched_difference,0.001399,"paired 95% CI [-0.0147, 0.0182]"
+ours_wm04_seed0,manual_acc_knees_both_crops_found,0.673427,"715 patients, 1430 knees"
+ours_wm04_seed0,manual_acc_patients_one_crop_found,0.598958,"96 patients, both knees"
+ours_wm04_seed0,manual_acc_patients_no_crop_found,0.617647,"17 patients, 34 knees"
+ours_wm02_seed1,manual_all_1656,0.686594,
+ours_wm02_seed1,auto_all_1526,0.686763,
+ours_wm02_seed1,naive_difference,0.000169,confounded: different knees
+ours_wm02_seed1,manual_matched_1430,0.694406,
+ours_wm02_seed1,auto_matched_1430,0.688811,
+ours_wm02_seed1,matched_difference,-0.005594,"paired 95% CI [-0.0224, 0.0098]"
+ours_wm02_seed1,manual_acc_knees_both_crops_found,0.694406,"715 patients, 1430 knees"
+ours_wm02_seed1,manual_acc_patients_one_crop_found,0.645833,"96 patients, both knees"
+ours_wm02_seed1,manual_acc_patients_no_crop_found,0.588235,"17 patients, 34 knees"

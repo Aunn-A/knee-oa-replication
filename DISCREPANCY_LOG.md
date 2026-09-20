@@ -102,6 +102,48 @@ Evidence: `outputs/tables/T2_per_class_recall.csv` (`src/eval/error_structure.py
   Target A runs must report per-class recall alongside accuracy. This is a comment on what the metric hides, not evidence about clinical utility,
   which this project does not test.
 
+## Key finding F6 (Target E): automatic joint localisation costs nothing measurable, and the apparent gain on `auto_test` is a subset artefact
+
+Evidence: `outputs/tables/T1_targetE_auto_vs_manual.csv` (`src/eval/auto_test_gap.py`), plus `T1_targetE_*_eval_auto.csv`. Four checkpoints
+evaluated on both folds: the two shipped VGG-19 checkpoints and our best-by-validation wm04 (seed 0) and wm02 (seed 1) runs. `[DATA]`
+
+**Naive comparison (different knees, confounded).** `auto_test` holds 1,526 of the 1,656 test knees — those the detector localised (D12).
+Scored whole-fold against whole-fold, three of four models look *better* on the detector's crops: shipped wloss=1 0.7038 vs 0.6963, shipped
+wloss=0 0.6920 vs 0.6926, our wm04 0.6710 vs 0.6636, our wm02 0.6868 vs 0.6866. Taken at face value this would say automation improves grading,
+which is implausible.
+
+**Like-for-like (same 1,430 knees, different crops).** Restricting both folds to the knees present in each with a known side isolates the crop
+effect. The difference disappears:
+
+| model | manual, matched | auto, matched | paired difference (auto − manual), 95% CI |
+|---|---|---|---|
+| shipped wloss=1 | 0.7042 | 0.7056 | +0.0014 [−0.0147, +0.0175] |
+| shipped wloss=0 | 0.7007 | 0.6958 | −0.0049 [−0.0210, +0.0112] |
+| ours wm04 seed 0 | 0.6734 | 0.6748 | +0.0014 [−0.0147, +0.0182] |
+| ours wm02 seed 1 | 0.6944 | 0.6888 | −0.0056 [−0.0224, +0.0098] |
+
+All four intervals contain zero and all four point estimates are under 0.6 accuracy points, well inside seed noise (sigma 0.0066, F5).
+
+**The apparent gain is selection.** Scoring the *manual* crops, grouped by what the detector managed on that patient, shows the knees it missed
+were the harder ones:
+
+| model | patients with both crops found (1,430 knees) | with one crop (192 knees) | with no crop (34 knees) |
+|---|---|---|---|
+| shipped wloss=1 | 0.7042 | 0.6615 | 0.5588 |
+| shipped wloss=0 | 0.7007 | 0.6354 | 0.6765 |
+| ours wm04 seed 0 | 0.6734 | 0.5990 | 0.6176 |
+| ours wm02 seed 1 | 0.6944 | 0.6458 | 0.5882 |
+
+Every model grades the fully-detected patients best, and the partially-detected group 4–7 points worse, on identical manual crops. So `auto_test`
+is an easier subset, which is what lifts the whole-fold numbers. The 34-knee no-crop group is too small to read closely (its estimates swing from
+0.56 to 0.68 across models). This is consistent with D13: detector failures cluster by patient, pointing to whole-radiograph causes such as image
+quality or positioning, and those same radiographs are harder to grade.
+
+**Conclusion.** On the knees the detector finds, its crops are as good as the manual ones — the fully automatic pipeline loses nothing measurable
+at this sample size. The honest statement of the cost of automation is not a grading penalty but a coverage penalty: 130 of 1,656 knees (7.9%)
+receive no prediction at all, and they are disproportionately the difficult ones. A deployed system would have to route those to a human.
+`[INF]` for that last inference; what is measured is the accuracy difference and the group gap.
+
 ## Key finding F5: run-to-run variance on this benchmark is larger than the margins separating published results
 
 Evidence: six runs, identical configuration apart from the loss matrix and the seed (`outputs/tables/T1_target_wm0*_eval_seed*.csv`,
