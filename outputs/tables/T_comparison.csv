@@ -1,0 +1,21 @@
+metric,paper_value,our_mean,our_sd,our_95CI,absolute_difference,paper_value_inside_our_CI,evidence_tier,source_of_paper_value,our_source,note
+test_set_size,1656.0000,1656.0000,0.0000,"[1656.0000, 1656.0000]",+0.0000,True,[3P],OsteoHRNet Table II; ClinNet; VL-OrdinalFormer,,verified exactly from the release; T0_split_audit.csv
+accuracy_vgg19_ordinal,0.6970,0.6727,0.0081,"[0.6525, 0.6929]",-0.0243,False,[ABS] [3P],abstract; OsteoHRNet Table II 69.69%,"3 seeds, ordinal_wm04",paper's configuration is wm04 (D2); F7 table
+mae_vgg19_ordinal,0.3440,0.3712,0.0194,"[0.3230, 0.4193]",+0.0272,True,[ABS] [3P],abstract; OsteoHRNet Table II,"3 seeds, ordinal_wm04",D4: 0.344 is not the shipped checkpoint's MAE either
+qwk_vgg19_ordinal,0.8460,0.8340,0.0118,"[0.8046, 0.8634]",-0.0120,True,[3P],"OsteoHRNet Table II (computed by them, not by Chen et al.)","3 seeds, ordinal_wm04",
+mse_vgg19_ordinal,,0.4610,0.0435,"[0.3529, 0.5690]",,,[GAP],not reported by the paper,"3 seeds, ordinal_wm04",F3 for KL1 recall; F7 for the distant-error share
+macro_f1_vgg19_ordinal,,0.6516,0.0214,"[0.5985, 0.7048]",,,[GAP],not reported by the paper,"3 seeds, ordinal_wm04",F3 for KL1 recall; F7 for the distant-error share
+recall_kl1_vgg19_ordinal,,0.3367,0.0450,"[0.2250, 0.4485]",,,[GAP],not reported by the paper,"3 seeds, ordinal_wm04",F3 for KL1 recall; F7 for the distant-error share
+distant_error_share_ordinal,,0.1305,0.0304,"[0.0551, 0.2060]",,,[GAP],not reported by the paper,"3 seeds, ordinal_wm04",F3 for KL1 recall; F7 for the distant-error share
+accuracy_vgg19_cross_entropy,,0.6834,0.0110,"[0.6562, 0.7106]",,,[GAP],"paper reports the ordinal-vs-CE direction only, no values (R7)","3 seeds, cross_entropy",F7
+mse_vgg19_cross_entropy,,0.5521,0.0376,"[0.4588, 0.6455]",,,[GAP],"paper reports the ordinal-vs-CE direction only, no values (R7)","3 seeds, cross_entropy",F7
+distant_error_share_cross_entropy,,0.2412,0.0175,"[0.1976, 0.2848]",,,[GAP],"paper reports the ordinal-vs-CE direction only, no values (R7)","3 seeds, cross_entropy",F7
+ordinal_minus_ce_accuracy,,-0.0107,0.0161,"[-0.0507, 0.0294]",,,[GAP],paper claims ordinal higher,"3 matched seeds, wm04 vs cross-entropy",paired across matched seeds; p=0.370
+ordinal_minus_ce_mse,,-0.0912,0.0599,"[-0.2401, 0.0577]",,,[GAP],paper implies ordinal lower,"3 matched seeds, wm04 vs cross-entropy",paired across matched seeds; p=0.119
+ordinal_minus_ce_distant_share,,-0.1107,0.0277,"[-0.1794, -0.0420]",,,[GAP],not reported,"3 matched seeds, wm04 vs cross-entropy",paired across matched seeds; p=0.020
+accuracy_auto_test,,0.6710,,see T1_targetE_auto_vs_manual.csv,,,[GAP],paper reports no auto_test grading result (R10),"1 run, ordinal_wm04 seed 0","single run (wm04 seed 0), 1,526 knees (D12); same model on the manual fold 0.6636; F6: matched on the same knees the crops cost nothing, the fold is an easier subset"
+detection_mean_jaccard,0.858,,,,,,[ABS],abstract,not attempted,Stage 1 not attempted (REPLICATION_PLAN section 2)
+detection_recall_at_ji_0.75,0.922,,,,,,[ABS],abstract,not attempted,not attempted; D13 gives corroborating [INF] only
+architecture_comparison_target_D,,,,,,,[ABS],abstract states VGG-19 best,not attempted,"dropped, ANALYSIS_PLAN amendment 2"
+weight_matrix_comparison_wm01_wm03,,,,,,,[CODE],test_kl.sh credits wm04,not attempted,"dropped, ANALYSIS_PLAN amendment 2; wm02 vs wm04 in F4"
+external_validation_MOST,,,,,,,[CODE],loader has MOST hooks,not attempted,no MOST data in the release (D9)

@@ -1,7 +1,7 @@
 # Handoff — Chen et al. 2019 replication
 
 Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLAN.md`, `DISCREPANCY_LOG.md`, `PORTING_NOTES.md`.
-Last updated 2026-09-21, after Target B. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
+Last updated 2026-09-21, after the report. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
 
 ## Current stage
 **Stage 4 complete. Targets A, B, C (partial), E done; nothing running.** 9 training runs total, all evaluated once on test.
@@ -35,24 +35,21 @@ the only powered outcome; accuracy nominally favours CE.**
   - The paper's model is **not** the shipped VGG-19 (D4, case iii).
 
 ## Next
-1. **Report writing.** `reports/replication_report.md` has draft sections for: released vs published checkpoints, directional bias, per-class
-   recall, the six-run Target A/C table with the F4 retraction, variance vs the benchmark, Target E, Target B. Still needed: IMRaD framing,
-   abstract, methods, the comparison table against the paper's numbers (`src/report/compare_to_paper.py`, still a stub), and DISCREPANCY_LOG as
-   an appendix.
-2. Optional experiments, all cheap: Target F (Grad-CAM, `src/eval/gradcam.py` stub), calibration (`src/eval/calibration.py` stub),
-   stratified bootstrap (`src/eval/bootstrap.py` stub).
-3. Optional runs, ~2.5 h each: more seeds to tighten sigma; wm01/wm03 and Target D are **dropped by ANALYSIS_PLAN amendment 2**.
+The report is written: `reports/replication_report.md` (430 lines, IMRaD, 16 tables/figures cited) and
+`src/report/compare_to_paper.py` -> `outputs/tables/T_comparison.csv`. Remaining work is optional polish:
+1. Have someone read the report cold and check every cited table resolves.
+2. Optional: more seeds (each ~2.5 h) would move MSE from underpowered (needs 6) to decided; 20 seeds would settle
+   the accuracy comparison; Target D and wm01/wm03 stay dropped (amendment 2).
+3. Optional: `src/eval/bootstrap.py` (stratified patient-level) is still a stub; the analyses use unstratified
+   patient bootstraps, which is what the tables say.
+4. Figures for the report body (currently the figures exist as PNGs but the report cites them by filename only).
 
 ## Exact next prompt
 ```
-Read HANDOFF.md and CLAUDE.md. No training needed. Write reports/replication_report.md up as a
-complete IMRaD report from the draft sections already there plus DISCREPANCY_LOG F1-F7: abstract,
-methods (data, split audit, port, training config, statistics), results in the order A/C, B, E, and a
-discussion that states plainly where we match the paper (accuracy range, auto_test viability), where we
-do not (0.697 outside our CI; no accuracy benefit from the ordinal loss), and what the release does not
-let anyone verify (F1). Implement src/report/compare_to_paper.py to emit T_comparison.csv with
-paper_value, our_mean, our_sd, our_95CI, difference, paper_inside_our_CI and evidence_tier. Include
-DISCREPANCY_LOG as an appendix and list Target D and wm01/wm03 as stated omissions (amendment 2).
+Read HANDOFF.md, reports/replication_report.md and CLAUDE.md. No training. Review the report as a hostile
+reader: check every quantitative claim against the table it cites, flag any claim that overstates what the
+design can support, and confirm the F4 withdrawal and the under-call demotion are stated in Results rather
+than softened. Then fix what you find and commit.
 ```
 
 ## Discrepancy items (DISCREPANCY_LOG.md)
