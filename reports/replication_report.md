@@ -17,13 +17,14 @@ cross-entropy) plus evaluations of the two checkpoints the authors ship.
 We reproduce the published accuracy approximately but not exactly: 0.6727 ± 0.0081 against the reported 0.697, which
 falls outside our across-seed confidence interval, while the reported MAE of 0.344 falls inside ours
 (`T_comparison.csv`). The paper's central claim is supported, but not in the metric the paper uses to state it: the
-ordinal loss cuts errors of two grades or more from 24.1% to 13.1% of all errors (p = 0.020), while accuracy shows no
-benefit and nominally favours cross-entropy (F7). We measure run-to-run variance for this pipeline for the first
-time, σ = 0.0066 accuracy, which exceeds the margin separating the first two published entries on this benchmark
-(F5). We also find that the released checkpoints do not correspond to the published numbers, so those numbers cannot
+ordinal loss cuts errors of two grades or more from 24.1% to 13.1% of all errors (p = 0.020), while on accuracy the
+point estimate nominally favours cross-entropy and the comparison is underpowered: separating the arms on accuracy
+would need about 20 seeds per arm, so we cannot distinguish that difference from zero (F7). We measure run-to-run
+variance for this pipeline for the first time, σ = 0.0083 accuracy pooled over all nine runs, which exceeds the
+margin separating the first two published entries on this benchmark (F5). We also find that the released checkpoints do not correspond to the published numbers, so those numbers cannot
 be verified from the release (F1); that automatic joint localisation costs nothing in grading accuracy but leaves
-7.9% of knees ungraded (F6); and that every model we evaluated, including the authors' own, recalls KL1 at 0.18–0.34
-(F3). Two of our own intermediate findings were withdrawn or demoted by further evidence and are reported as such.
+7.9% of knees ungraded (F6); and that across the eleven models we evaluated, the authors' own included, KL1 recall
+runs from 0.125 to 0.389 (F3). Two of our own intermediate findings were withdrawn or demoted by further evidence and are reported as such.
 
 ---
 
@@ -146,6 +147,31 @@ across-seed intervals (mean ± *t*·SD/√n over 3 seeds) describe training vari
 across matched seeds. Where a published single number is compared against our procedure, the across-seed interval is
 the relevant one, because training variance dominates (F5) — a point we learned the hard way (§3.9).
 
+### 2.7 Verification of this report
+
+After the report was drafted, every quantitative claim in it was checked back against the table or figure it cites.
+The check was run **computationally, not by eye**: a script recomputed each cited quantity from the per-run
+`predictions_*.csv` files and the output tables and compared it with the text, including a check for any number
+appearing in two places with different values. A second pass read the report for claims stated more strongly than the
+underlying analysis supports.
+
+It found **three factual errors and five overclaims**, all corrected in this version:
+
+- σ was described as a nine-run figure but was pooled over the six ordinal runs only (0.0066); the nine-run figure is
+  0.0083. Both are now given, with which is used where (§3.4), and the derived "3.7 σ" accuracy gap in §3.2 is now
+  2.9 σ.
+- The KL1 recall range was given as 0.18–0.34; across all eleven models it is 0.125–0.389 (§3.6, abstract).
+- The "other grades" floor for our runs was given as ≥ 0.56; wm04 seed 1 recalls KL4 at 0.392, below its own KL1
+  recall, so KL1 is not universally the weakest grade (§3.6).
+- Overclaims corrected: the post-temperature-scaling calibration result is no longer described as the prediction
+  "holding" and is now reported as hypothesis-generating with its three weaknesses named (§3.7); two statements of an
+  accuracy null are replaced by the underpowered statement (abstract, §3.3, §4); "the difference vanishes" in the
+  `auto_test` comparison becomes "not detectable at this sample size" (§3.5); and the claim that the detector missed
+  the harder knees is now marked as an inference with its group size and estimate range inline (§3.5).
+
+The verification script's checks are reproducible from the committed tables; the corrections are in the git history
+rather than silently applied.
+
 ---
 
 ## 3. Results
@@ -184,8 +210,8 @@ Three seeds of the published configuration (`T_comparison.csv`, `T1_targetA_eval
 | MAE | 0.344 | 0.3712 ± 0.0194 | [0.3230, 0.4193] | yes |
 | QWK | 0.846 (third-party) | 0.8340 ± 0.0118 | [0.8046, 0.8634] | yes |
 
-We reproduce the result approximately. Accuracy is 2.4 points below the published figure, about 3.7 times our
-measured seed SD, and the published value lies outside our interval; MAE and QWK are consistent with the published
+We reproduce the result approximately. Accuracy is 2.4 points below the published figure, about 2.9 times our
+measured seed SD of 0.0083 (§3.4), and the published value lies outside our interval; MAE and QWK are consistent with the published
 values. Both arms also sit inside the 0.64–0.72 acceptance window fixed in the plan before any run.
 
 **Most likely mechanism for the accuracy gap, with no method altered to reduce it.** We eliminated the obvious
@@ -216,21 +242,32 @@ needs 20; the under-call share needs 132.
 
 The ordinal loss reduces distant errors by 46% in relative terms, in the same direction in all three matched seeds.
 MSE moves the same way, by 17% relative, which is expected since squared error is dominated by the ≥2-grade misses,
-though it is not significant on its own at three seeds. **Accuracy shows no benefit and the point estimate leans
-towards cross-entropy.** The paper's claim is therefore supported in substance and contradicted in the metric it is
+though it is not significant on its own at three seeds. **On accuracy the point estimate nominally favours
+cross-entropy (−0.0107), and we cannot distinguish that difference from zero: resolving an effect that size needs
+about 20 seeds per arm and we have three.** We report no accuracy benefit from the ordinal loss, which is not the
+same as establishing that there is none. The paper's claim is supported in substance and contradicted in the metric it is
 stated in: a distance-weighted loss pulls wrong predictions closer to the truth without making more of them right,
 and five-class accuracy scores a one-grade and a three-grade miss identically.
 
 ### 3.4 Run-to-run variance exceeds the margins on this benchmark (F5)
 
-Across nine runs we measure, for the first time for this pipeline, a seed-to-seed SD of test accuracy of
-**σ = 0.0066** pooled (wm04 0.0081, wm02 0.0046, cross-entropy 0.0110; `T_comparison.csv` and the T1 tables). The
-original training script sets no seed at all (D6), so its single published number carries variance of this order that
-was never quantified. Two of our own wm04 seeds differ by 1.57 accuracy points with nothing changed but the seed.
+Across nine runs we measure, for the first time for this pipeline, the seed-to-seed SD of test accuracy. Per arm it
+is 0.0081 (wm04), 0.0046 (wm02) and 0.0110 (cross-entropy) (`T_comparison.csv` and the T1 tables). **Pooled over all
+three arms — nine runs — σ = 0.0083.** Pooled over the two ordinal arms alone — six runs — σ = 0.0066; that is the
+figure quoted in D6 and F5, computed before the cross-entropy arm existed.
+
+Which is used where: **0.0083** wherever the question concerns this pipeline in general, including the benchmark
+comparison below and the accuracy gap in §3.2, because it uses all nine runs. Inside paired comparisons (§3.3) we use
+neither, since what matters there is the SD of the paired differences. The 6-run 0.0066 survives in the log entries
+that predate the cross-entropy runs. The two differ by about a quarter and no conclusion in this report turns on
+which is used.
+
+The original training script sets no seed at all (D6), so its single published number carries variance of this order
+that was never quantified. Two of our own wm04 seeds differ by 1.57 accuracy points with nothing changed but the seed.
 
 Against the published progression on this identical test set — Chen 69.69%, Yong et al. DenseNet-161-ORM 70.23%,
-OsteoHRNet 71.74%, each a single reported number — the Chen-to-Yong margin of 0.54 points is **below one σ**, and the
-2.05-point gap to OsteoHRNet is about three. None of the three papers reports repeated runs, seed variance or
+OsteoHRNet 71.74%, each a single reported number — the Chen-to-Yong margin of 0.54 points is **below one σ** (0.83
+points), and the 2.05-point gap to OsteoHRNet is about 2.5 σ. None of the three papers reports repeated runs, seed variance or
 intervals. Our σ comes from our hardware and one architecture and cannot be transferred to their results; the point
 is about what a reader can conclude, not about any paper's correctness (F5).
 
@@ -239,13 +276,17 @@ is about what a reader can conclude, not about any paper's correctness (F5).
 Target E evaluated four checkpoints on `auto_test`, the detector-cropped test images (1,526 of 1,656 knees; D12).
 Compared fold against fold, three of four models score *higher* on the automatic crops (shipped ordinal 0.7038 vs
 0.6963), which is implausible. Restricting both folds to the 1,430 knees present in each with a known side gives a
-like-for-like comparison and the difference vanishes: paired differences +0.0014, −0.0049, +0.0014 and −0.0056, every
-interval containing zero (`T1_targetE_auto_vs_manual.csv`).
+like-for-like comparison, and the difference is not detectable at this sample size (n = 1 run per cell): paired
+differences +0.0014, −0.0049, +0.0014 and −0.0056, every interval containing zero
+(`T1_targetE_auto_vs_manual.csv`). This says any difference is below what four single runs can resolve, not that the
+crops are equivalent.
 
 The apparent gain is selection. Scoring the *manual* crops grouped by what the detector managed on that patient,
 every model grades fully-detected patients best and partially-detected ones 4–7 points worse on identical images
-(shipped ordinal 0.7042 vs 0.6615). The detector missed the harder knees, consistent with its failures clustering by
-patient (D13). The honest statement of the cost of automation is a **coverage** penalty: 7.9% of knees receive no
+(shipped ordinal 0.7042 vs 0.6615). That the detector missed the harder knees is an **inference** from this group
+difference rather than a measurement, tagged `[INF]` in F6: no test was run, the no-crop group is only 34 knees, and
+its accuracy estimates swing from 0.56 to 0.68 across the four models. It is consistent with the detector's failures
+clustering by patient (D13). The honest statement of the cost of automation is a **coverage** penalty: 7.9% of knees receive no
 prediction at all and are disproportionately difficult, so a deployed system would have to route them to a human. The
 paper reports no `auto_test` grading result, so this is new rather than a replication.
 
@@ -254,11 +295,22 @@ paper reports no `auto_test` grading result, so this is new rather than a replic
 Per-class recall on the test fold, with exact Clopper–Pearson intervals (`T2_per_class_recall.csv`,
 `T_comparison.csv`):
 
-| Model | KL1 recall | All other grades |
+| Model | KL1 recall | Lowest recall among the other four grades |
 |---|---|---|
-| Shipped ordinal | 0.176 [0.134, 0.224] | ≥ 0.67 |
-| Shipped cross-entropy | 0.213 [0.168, 0.264] | ≥ 0.67 |
-| Our ordinal wm04 (3 seeds) | 0.3367 ± 0.0450 | ≥ 0.56 |
+| Shipped ordinal | 0.176 [0.134, 0.224] | 0.749 (KL3) |
+| Shipped cross-entropy | 0.213 [0.168, 0.264] | 0.765 (KL4) |
+| Our ordinal wm04, seed 0 | 0.307 | 0.564 (KL2) |
+| Our ordinal wm04, seed 1 | 0.389 | **0.392 (KL4)** |
+| Our ordinal wm04, seed 2 | 0.314 | 0.667 (KL2) |
+| Our cross-entropy, 3 seeds | 0.125, 0.135, 0.162 | — |
+
+**Across all eleven models we evaluated, KL1 recall runs from 0.125 to 0.389.** The three cross-entropy runs are the
+worst (0.125–0.162), our wm04 runs the best (0.307–0.389), and even the best misses roughly two-thirds of KL1 knees.
+
+**KL1 is not universally the worst grade.** In wm04 seed 1 it is recalled at 0.389 while KL4 is recalled at 0.392 —
+the two are effectively tied, and that run is worse at KL4 than any other model we evaluated. KL4 is 3.1% of the fold
+(51 knees), so its recall is volatile and nearly invisible in any aggregate. What the data supports is that KL1 is
+the weakest grade in nine of the eleven models, and that in the other two the smallest-support grade, KL4, is weaker.
 
 Of 296 KL1 knees the shipped ordinal model grades 131 as KL0 and 108 as KL2. Because KL1 is 17.9% of the fold, a
 model can be close to unusable on it and still post about 70% overall accuracy, and the published result reports
@@ -272,14 +324,22 @@ The ordinal loss multiplies softmax probabilities by distance weights, squares a
 term rewarding mass on the true class: it is not a proper scoring rule, so its outputs have no reason to behave as
 probabilities. We predicted worse calibration for the ordinal models before looking (`src/eval/calibration.py`).
 
-On raw ECE the prediction **fails**: ordinal (6 runs) 0.0694 ± 0.0206 vs cross-entropy (3) 0.0643 ± 0.0217,
-p = 0.737, with the paired sign reversing across seeds. After temperature scaling — one scalar fitted on validation
-only, never on test — it **holds**: ordinal 0.0491 ± 0.0101 vs cross-entropy 0.0317 ± 0.0052, p = 0.029
-(`T3_calibration.csv`, `F3_reliability.png`). Cross-entropy models lose about half their calibration error to a
-single parameter; the ordinal models keep most of theirs, which is the signature of misfit that a temperature cannot
-repair. The direction differs too: all three cross-entropy runs are over-confident with T > 1 (1.23–1.33), the
-familiar pattern, while the ordinal runs scatter both ways with temperatures from 0.64 to 1.37. At three seeds per
-arm this is suggestive rather than established.
+**On raw ECE the prediction failed**: ordinal (6 runs) 0.0694 ± 0.0206 vs cross-entropy (3) 0.0643 ± 0.0217,
+p = 0.737, with the paired sign reversing across seeds (`T3_calibration.csv`, `F3_reliability.png`). That is the
+comparison a reader would look at first, and it shows nothing.
+
+After temperature scaling — one scalar fitted on validation only, never on test — ECE differs in the predicted
+direction: ordinal 0.0491 ± 0.0101 vs cross-entropy 0.0317 ± 0.0052, p = 0.029. Cross-entropy models lose about half
+their calibration error to a single parameter while the ordinal models keep most of theirs, which is what misfit
+beyond a temperature's reach would look like. **We report this as a hypothesis-generating observation, not as
+support for the prediction.** Three things weaken it: the comparison is unpaired, unlike every other comparison in
+this report; the "ordinal" group pools wm04 and wm02, two different configurations, into one arm of six against
+three; and it is the second test on the same data after the first failed, with no correction for that. A p of 0.029
+from six runs against three, reached on the second look, is weak evidence.
+
+The direction of miscalibration is a separate observation that does not rest on that test: all three cross-entropy
+runs are over-confident with T > 1 (1.23–1.33), the familiar pattern for modern networks, while the ordinal runs
+scatter both ways with temperatures from 0.64 to 1.37, several of them under-confident.
 
 ### 3.8 Where the networks look on KL1 cases (F9, qualitative)
 
@@ -325,14 +385,17 @@ with the measured σ, shows what the alternative looks like: detecting the accur
 loss functions would need 20 seeds per arm, while the distant-error effect needs 3 (`T2_power_analysis_measured.csv`).
 
 **The ordinal loss works, and the paper measures it wrongly.** Our clearest result is that the loss compresses error
-magnitude (§3.3) while leaving accuracy unchanged or slightly worse. The paper's framing — an accuracy improvement —
+magnitude (§3.3), while on accuracy the point estimate nominally favours cross-entropy and the comparison is
+underpowered — about 20 seeds per arm would be needed, so we cannot distinguish that difference from zero. The paper's framing — an accuracy improvement —
 is the part we cannot reproduce, and it is also the part its own mechanism does not predict: a distance-weighted loss
 has no reason to convert wrong answers into right ones. Reported in MSE, QWK or an adjacent-versus-distant error
 split, the contribution is visible and defensible. This matters beyond bookkeeping: the clinical difference between
 calling a KL4 knee KL3 and calling it KL2 is exactly what the ordinal loss improves and exactly what accuracy hides.
 
 **KL1 is the failure mode that matters and the one nobody reports.** Every model we evaluated, the authors' included,
-recalls KL1 at 0.18–0.34 while managing 0.56–0.92 elsewhere (§3.6). KL1 is the earliest radiographic stage, the point
+recalls KL1 at 0.125–0.389, while the same models manage 0.56–0.94 on most other grades (§3.6). The exception is
+instructive: in one of our runs KL4, the rarest grade at 3.1% of the fold, is recalled at 0.392, marginally worse
+than KL1 in that run — small-support grades are volatile and equally invisible in an aggregate. KL1 is the earliest radiographic stage, the point
 at which intervention has the most scope, and the grade on which human readers agree least — so part of this is
 irreducible label noise, and a model cannot be expected to beat the labels it was trained on. But a reader of the
 abstract cannot see any of it. An aggregate accuracy on a fold where 38.6% of images are KL0 is compatible with
@@ -423,7 +486,7 @@ Summary:
 | F7 | Ordinal loss cuts distant errors 24.1% → 13.1% | p = 0.020, powered at 3 seeds |
 | F5 | σ = 0.0066 exceeds published margins | Direct measurement, 9 runs |
 | F6 | Automatic crops cost nothing; gain is selection | Matched design, 4 models |
-| F3 | KL1 recall 0.18–0.34 everywhere | Direct, exact intervals |
+| F3 | KL1 recall 0.125–0.389 across all 11 models | Direct, exact intervals |
 | F8 | Calibration gap appears after temperature scaling | Suggestive, p = 0.029 |
 | F9 | Grad-CAM attends to the joint space on KL1 | Qualitative only |
 | F2 | Directional bias of the two shipped checkpoints | **Scope-limited** |
