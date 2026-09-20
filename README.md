@@ -129,15 +129,21 @@ is absent from the release. Each omission, and why, is in report §2.2 and `ANAL
 
 ## Open items before submission
 
-Two claims in the manuscript still need a primary citation:
+The two citation gaps flagged at v1.1 are closed, one by citation and one by weakening:
 
-1. **KL1 has the lowest inter-reader agreement of the five grades** (§1.1, §3.6, §4.3). Stated as background and used
-   to argue that part of the KL1 failure is label noise rather than model error. Needs a reliability study.
-2. **The DenseNet-161 ordinal-regression result of 70.23%** (§1.2, §3.4, Figure 1). Currently taken from the
-   OsteoHRNet comparison table rather than from the paper that reported it; that paper needs to be identified and
-   cited directly, and the figure confirmed against it.
+1. **KL1 inter-reader agreement** — the claim that KL1 has the lowest agreement of the five grades **could not be
+   sourced** to a primary study reporting agreement grade by grade, so it was **weakened**. The manuscript now says
+   only what Schiphof et al. (2008) and Gonçalves et al. (2016) support: the KL wordings differ between cohorts,
+   reproducibility across them is poor, and disagreement concentrates at the "doubtful versus definite" boundary. It
+   states explicitly that we cannot quantify how much of the KL1 failure is label noise.
+2. **DenseNet-161 70.23%** — the primary paper is now cited (Yong et al., *Multimedia Tools and Applications*
+   2022;81:41497–41509). **The figure is still attributed to the OsteoHRNet comparison table**, not confirmed against
+   the primary text, which we could not obtain.
+3. **Reference 8 verified** — the preprint was published as Jain RK, Sharma PK, Gaj S, Sur A, Ghosh P,
+   *Multimedia Tools and Applications* 2024;83:6925–6942, doi:10.1007/s11042-023-15484-w.
 
-Reference 8 (OsteoHRNet) also needs its author list and publication status verified.
+Still open for a submitting author with journal access: confirm that Yong et al. report 70.23% for this test fold,
+and obtain their full author list (we could retrieve only the first two authors).
 
 The authors' code is MIT-licensed and their dataset is public; this replication is independent and unaffiliated.
 Nothing here evaluates clinical utility.

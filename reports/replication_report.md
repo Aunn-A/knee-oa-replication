@@ -29,7 +29,7 @@ All quantitative claims cite the table or figure they derive from. The discrepan
 
 Knee osteoarthritis is among the leading causes of activity limitation and physical disability in older adults. Radiographic severity is conventionally scored on the Kellgren–Lawrence scale, a five-level ordinal system introduced in 1957 and still the reference standard in clinical trials and epidemiological cohorts [1]. Grades run from 0 (no radiographic features) through 1 (doubtful joint-space narrowing, possible osteophytic lipping) to 4 (marked narrowing, large osteophytes, definite subchondral sclerosis and bone-end deformity).
 
-Two properties of this scale shape everything that follows. First, the grades are ordered rather than nominal: the distance between a prediction and the truth carries meaning, and mistaking KL2 for KL4 is a materially different failure from mistaking it for KL3. Second, the scale is applied by visual inspection and agreement between readers is imperfect, with KL1 the least reliable level. Any automated grader is therefore estimating a noisy target, and its ceiling is set partly by the labels rather than by the model.
+Two properties of this scale shape everything that follows. First, the grades are ordered rather than nominal: the distance between a prediction and the truth carries meaning, and mistaking KL2 for KL4 is a materially different failure from mistaking it for KL3. Second, the scale is applied by visual inspection and agreement between readers is imperfect. The KL1 descriptor is a particular problem: major epidemiological cohorts have used five materially different wordings of the original grades [14], and when those wordings are applied to the same radiographs, reproducibility between observers is poor [15]. Disagreement concentrates at the boundary between KL0, KL1 and KL2, where the criteria turn on whether a feature is "doubtful" or "definite". Any automated grader is therefore estimating a noisy target, and its ceiling is set partly by the labels rather than by the model.
 
 ### 1.2 Automated KL grading and the emergence of a benchmark
 
@@ -37,7 +37,7 @@ Deep learning approaches to KL grading matured rapidly after 2016. Tiulpin et al
 
 Chen et al.'s methodological contribution was not the architecture but the objective. Because KL grades are ordinal, they argued, categorical cross-entropy is mis-specified: it assigns identical penalty to every error regardless of distance. They replaced it with a loss weighting each error by a matrix of grade-distance penalties, and reported 69.7% accuracy and 0.344 MAE for VGG-19 under that loss, attributing the result to a specific weight matrix designated wm04.
 
-Critically for this work, Chen et al. released not only their code but a preprocessed derivative of the Osteoarthritis Initiative cohort: 8,260 pre-cropped 224×224 knee-joint images with KL labels and a fixed patient-wise partition [7]. That release turned their test fold into a de facto public benchmark. Subsequent work reports on the identical 1,656-image fold, with OsteoHRNet [8] quoting Chen at 69.69%, an ordinal-regression DenseNet-161 variant at 70.23%, and its own result at 71.74%.
+Critically for this work, Chen et al. released not only their code but a preprocessed derivative of the Osteoarthritis Initiative cohort: 8,260 pre-cropped 224×224 knee-joint images with KL labels and a fixed patient-wise partition [7]. That release turned their test fold into a de facto public benchmark. Subsequent work reports on the identical 1,656-image fold, with OsteoHRNet [8] quoting Chen at 69.69%, a DenseNet-161 with an ordinal regression module [16] at 70.23%, and its own result at 71.74%. The 70.23% figure is as tabulated by Jain et al. [8]; we could not obtain the primary paper's full text to confirm that it reports that value for this test fold (see the note on references).
 
 ### 1.3 Rationale for replication
 
@@ -184,7 +184,7 @@ We use 0.0083 wherever the question concerns the pipeline in general, including 
 
 The original training script sets no seed and enables non-deterministic kernel autotuning (D6), so its single published number carries variance of this order that was never quantified. Two of our own wm04 seeds differ by 1.57 accuracy points with nothing changed but the seed.
 
-Against the published progression on this identical test fold — Chen 69.69%, an ordinal-regression DenseNet-161 at 70.23%, OsteoHRNet at 71.74%, each a single reported number — the first margin of 0.54 points is **below one σ**, and the 2.05-point gap to the third is approximately 2.5 σ. None of the three reports repeated runs, seed variance, or intervals.
+Against the published progression on this identical test fold — Chen 69.69%, a DenseNet-161 with an ordinal regression module at 70.23% [16], OsteoHRNet at 71.74% [8], each a single reported number — the first margin of 0.54 points is **below one σ**, and the 2.05-point gap to the third is approximately 2.5 σ. None of the three reports repeated runs, seed variance, or intervals.
 
 Our σ derives from our hardware and one architecture and cannot be transferred directly to their results. The point concerns what a reader can conclude from the reporting convention, not the correctness of any individual paper.
 
@@ -217,7 +217,7 @@ KL1 is not universally the weakest grade. In wm04 seed 1 it is recalled at 0.389
 
 Of 296 KL1 knees, the distributed ordinal model grades 131 as KL0 and 108 as KL2. Because KL1 constitutes 17.9% of the fold, a model can be close to unusable on it while still posting approximately 70% aggregate accuracy, and the published result reports aggregate accuracy and MAE only.
 
-Some portion of this is label noise: KL1, defined as doubtful change, has the lowest inter-reader agreement of the five grades, and a model cannot be expected to exceed the reliability of its targets. We report the finding because aggregate metrics conceal it, not as a claim about clinical utility, which this study does not test.
+Some portion of this is likely label noise. KL1 is defined by "doubtful" change, its wording differs between the cohorts that use the scale [14], and reproducibility across those wordings is poor [15]; a model cannot exceed the reliability of its targets. We have not, however, measured reader agreement on this fold, and the studies cited do not report reliability separately for each grade, so we cannot quantify how much of the KL1 failure is label noise and how much is model failure. We report the finding because aggregate metrics conceal it, not as a claim about clinical utility, which this study does not test.
 
 ### 3.7 Calibration: an effect visible only after temperature scaling (F8)
 
@@ -273,7 +273,7 @@ This distinction is not bookkeeping. The clinical difference between calling a K
 
 Every model evaluated, the authors' included, recalls KL1 between 0.125 and 0.389, while the same models typically manage far higher recall on other grades (§3.6). The exception is instructive: in one run KL4, the rarest grade at 3.1% of the fold, is recalled marginally worse than KL1. Small-support grades are volatile and equally invisible in an aggregate.
 
-KL1 is the earliest radiographic stage, the point at which conservative intervention has the most scope, and the grade on which human readers agree least. Part of the failure is therefore irreducible label noise, and no model can be expected to exceed the labels it was trained on. But a reader of the abstract cannot see any of this. An aggregate accuracy computed on a fold where 38.6% of images are KL0 is fully compatible with near-total failure on the clinically decisive grade.
+KL1 is the earliest radiographic stage and the point at which conservative intervention has the most scope. It is also the grade whose definition is least stable across cohorts [14,15], so part of the failure is plausibly label noise that no model can be expected to overcome. How much is a question this study cannot answer: we did not re-read the radiographs, and the reliability literature we cite does not report agreement grade by grade. But a reader of the abstract cannot see any of this. An aggregate accuracy computed on a fold where 38.6% of images are KL0 is fully compatible with near-total failure on the clinically decisive grade.
 
 A benchmark whose headline metric is least informative exactly where the clinical question is hardest will reward progress that does not transfer to the clinic.
 
@@ -362,14 +362,23 @@ Two panels. Left: a representative test-set radiograph annotated with the featur
 5. Simonyan K, Zisserman A. Very deep convolutional networks for large-scale image recognition. *arXiv:1409.1556.* 2014.
 6. Deng J, Dong W, Socher R, Li LJ, Li K, Fei-Fei L. ImageNet: a large-scale hierarchical image database. *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition.* 2009:248–255.
 7. Chen P. Knee osteoarthritis severity grading dataset. *Mendeley Data*, V1. 2018. doi:10.17632/56rmx5bjcr.1
-8. Jain RK, et al. Knee osteoarthritis severity prediction using an attentive multi-scale deep convolutional neural network. *arXiv:2106.14292.* 2021. [Verify author list and any subsequent journal publication.]
+8. Jain RK, Sharma PK, Gaj S, Sur A, Ghosh P. Knee osteoarthritis severity prediction using an attentive multi-scale deep convolutional neural network. *Multimedia Tools and Applications.* 2024;83:6925–6942. doi:10.1007/s11042-023-15484-w (preprint arXiv:2106.14292, 2021).
 9. Guo C, Pleiss G, Sun Y, Weinberger KQ. On calibration of modern neural networks. *Proceedings of the 34th International Conference on Machine Learning.* 2017:1321–1330.
 10. Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM: visual explanations from deep networks via gradient-based localization. *Proceedings of the IEEE International Conference on Computer Vision.* 2017:618–626.
 11. Cohen J. Weighted kappa: nominal scale agreement with provision for scaled disagreement or partial credit. *Psychological Bulletin.* 1968;70(4):213–220.
 12. Clopper CJ, Pearson ES. The use of confidence limits illustrated in the case of the binomial. *Biometrika.* 1934;26(4):404–413.
 13. Osteoarthritis Initiative. National Institute of Arthritis and Musculoskeletal and Skin Diseases. https://nda.nih.gov/oai
+14. Schiphof D, Boers M, Bierma-Zeinstra SMA. Differences in descriptions of Kellgren and Lawrence grades of knee osteoarthritis. *Annals of the Rheumatic Diseases.* 2008;67(7):1034–1036. doi:10.1136/ard.2007.079020
+15. Gonçalves FB, Rocha FA, Albuquerque RP, Mozella AP, Crespo B, Cobra H. Reproducibility assessment of different descriptions of the Kellgren and Lawrence classification for osteoarthritis of the knee. *Revista Brasileira de Ortopedia.* 2016;51(6):687–691. doi:10.1016/j.rboe.2016.10.009
+16. Yong CW, Teo K, et al. Knee osteoarthritis severity classification with ordinal regression module. *Multimedia Tools and Applications.* 2022;81:41497–41509. doi:10.1007/s11042-021-10557-0
 
-**Note on references.** Entries 1, 2–7 and 9–13 are standard and verifiable. Entry 8 requires verification of authorship and publication status. **Two claims in this manuscript currently lack a citation and must acquire one before submission:** the statement in §1.1 and §3.6 that KL1 has the lowest inter-reader agreement of the five grades, and the DenseNet-161 ordinal-regression result of 70.23% quoted in §1.2 and §3.4, which is cited here via the OsteoHRNet comparison table rather than from its primary source.
+**Note on references.** Entry 8 has been verified: the preprint was published as Jain RK, Sharma PK, Gaj S, Sur A, Ghosh P, *Multimedia Tools and Applications* 2024;83:6925–6942, and the reference now gives the journal version.
+
+Two previously uncited claims have been resolved as follows.
+
+*KL1 reliability.* The earlier statement that KL1 has the lowest inter-reader agreement of the five grades **could not be sourced** to a primary study reporting agreement grade by grade; the reliability literature we located reports overall weighted kappa, or agreement at the KL0/KL1/KL2 boundary, not per-grade figures. **The claim has been weakened** in §1.1, §3.6 and §4.3 to what references [14] and [15] support: the wording of the KL grades differs between the cohorts that use the scale, reproducibility across those wordings is poor, and disagreement concentrates where the criteria turn on "doubtful" versus "definite". The manuscript now states explicitly that we cannot quantify how much of the KL1 failure is label noise.
+
+*The 70.23% DenseNet-161 result.* The primary paper is now cited as [16] (Yong et al., *Multimedia Tools and Applications* 2022;81:41497–41509). **The figure itself is still attributed to the OsteoHRNet comparison table [8], not confirmed against the primary text**, whose full text we could not obtain; secondary reporting of a published accuracy for a fold the citing paper did not run is exactly the kind of provenance gap this replication documents elsewhere (F1). Two further checks remain open for a submitting author with journal access: confirming that [16] reports 70.23% for this test fold, and confirming its full author list, which we could not retrieve beyond the first two authors.
 
 ---
 

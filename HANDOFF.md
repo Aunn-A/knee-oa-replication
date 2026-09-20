@@ -40,9 +40,11 @@ The manuscript is complete: `reports/replication_report.md` (journal form, ~500 
 `src/report/make_figures.py`. The earlier draft was retired at v1.1; only one report exists now.
 
 **Before submission:**
-1. **Two citation gaps** (also listed in README): the KL1 inter-reader-agreement claim (§1.1, §3.6, §4.3) needs a
-   primary reliability study; the DenseNet-161 70.23% figure (§1.2, §3.4, Figure 1) is cited via the OsteoHRNet
-   comparison table and needs its primary source. Reference 8's author list and publication status need checking.
+1. **Citation gaps closed** (README "Open items"): the KL1 inter-reader claim could not be sourced per-grade and was
+   **weakened** to what Schiphof 2008 [14] and Gonçalves 2016 [15] support; the DenseNet-161 70.23% now cites Yong
+   et al. 2022 [16] but the figure remains attributed to the OsteoHRNet table, unconfirmed against the primary text;
+   reference 8 is verified as Jain et al., Multimedia Tools Appl 2024;83:6925–6942.
+   **Still open, needs journal access:** confirm 70.23% in Yong et al. for this fold, and their full author list.
 2. Optional: more seeds would move MSE from underpowered (needs 6) to decided; 20 seeds would settle the accuracy
    comparison. Target D and wm01/wm03 stay dropped (amendment 2).
 3. Optional: `src/eval/bootstrap.py`, `src/report/figures.py` and `src/report/tables.py` are still empty
@@ -50,11 +52,11 @@ The manuscript is complete: `reports/replication_report.md` (journal form, ~500 
 
 ## Exact next prompt
 ```
-Read HANDOFF.md, reports/replication_report.md and CLAUDE.md. No training. Close the two citation gaps
-listed in the README's "Open items before submission": find and cite a primary reliability study for the
-KL1 inter-reader-agreement claim, and the primary source for the DenseNet-161 70.23% result, confirming
-the figure against it. Also verify reference 8's author list and publication status. If a claim cannot
-be sourced, weaken or remove it rather than leaving it uncited, and say which you did.
+Read HANDOFF.md, reports/replication_report.md and CLAUDE.md. No training. With journal access, confirm
+whether Yong et al. 2022 (doi:10.1007/s11042-021-10557-0) reports 70.23% accuracy on Chen's 1,656-image
+test fold, and retrieve their full author list; update reference [16] and section 1.2 accordingly. If the
+figure is not in the primary text, keep it attributed to the OsteoHRNet table and say so in the reference
+note. Then re-run the verification script over the manuscript and report any mismatch.
 ```
 
 ## Discrepancy items (DISCREPANCY_LOG.md)
