@@ -24,6 +24,7 @@ data: $(RAW)
 	$(PY) -m src.data.build_manifests
 	$(PY) -m src.data.verify_splits
 	$(PY) -m src.data.extract_kneekl224
+	$(PY) -m src.data.audit_checkpoints              # reads the shipped .pth filenames from the archive
 
 checkpoints: $(RAW)
 	$(PY) -m src.eval.load_shipped_checkpoint \
@@ -38,7 +39,6 @@ test:
 
 # Rebuilds from the committed predictions_*.csv files: needs neither the archive nor a GPU.
 analysis:
-	$(PY) -m src.data.audit_checkpoints
 	$(PY) -m src.eval.sign_test
 	$(PY) -m src.eval.error_structure
 	$(PY) -m src.eval.error_split
