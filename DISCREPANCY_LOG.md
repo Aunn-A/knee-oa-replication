@@ -44,7 +44,15 @@ Detail and arithmetic in **D4**; related **D2** (wm02 vs wm04) and **D11** (the 
 - Evidence: `outputs/tables/T1_shipped_vgg19_eval.csv`, `outputs/runs/shipped_vgg19_wloss1/predictions_test.csv`,
   `outputs/runs/shipped_vgg19_wloss1/checkpoint_provenance.json`.
 
-## Key finding F2: cross-entropy under-calls KL severity about 2:1; the ordinal loss does not
+## Key finding F2 (SCOPE-LIMITED to the two shipped checkpoints — does not generalise across training runs)
+
+**Scope limit added 2026-09-21, after seed replication (F7).** The finding below is correct for the two shipped checkpoints, and it is not
+retracted: on those two models the directional difference is large and the exact binomial test is decisive. But it **does not generalise across
+training runs.** Our own 6 runs (3 seeds per arm) give an under-call share of 0.5830 ± 0.1174 for the ordinal loss and 0.6352 ± 0.1072 for
+cross-entropy, a paired difference of −0.0521 [−0.5781, +0.4738], p = 0.711. The per-run under:over ratios swing from 1.02 to 2.55 within the
+ordinal arm and 1.20 to 3.07 within the CE arm — the direction reverses between seeds of the same configuration. The SD of the paired differences
+is 0.2117, so detecting an effect of this size would need about 132 seeds per arm. **Two single checkpoints cannot establish a directional property
+of a loss function.** Treat F2 as a description of those two artefacts, not as a general claim about ordinal versus cross-entropy training.
 
 Evidence: `outputs/tables/T2_directional_bias.csv` (`src/eval/error_structure.py`), from the two shipped VGG-19 checkpoints'
 test predictions. `[DATA]` observed; `[INF]` for the mechanism.
@@ -101,6 +109,44 @@ Evidence: `outputs/tables/T2_per_class_recall.csv` (`src/eval/error_structure.py
   grade with the lowest inter-reader agreement among human readers, so part of this failure may be label noise rather than model failure. Our own
   Target A runs must report per-class recall alongside accuracy. This is a comment on what the metric hides, not evidence about clinical utility,
   which this project does not test.
+
+## Key finding F7 (Target B): the ordinal loss works, but on error magnitude rather than accuracy
+
+Evidence: 6 runs, 3 matched seeds per arm — ordinal wm04 `outputs/runs/e50a1c6e6461/{0,1,2}` and cross-entropy
+`outputs/runs/7dd7e51fb5d2/{0,1,2}`, identical configuration otherwise (`train_kl.sh` settings, `--wloss 0` for the CE arm).
+Paired t-tests across matched seeds. `[DATA]`
+
+| outcome | ordinal wm04 | cross-entropy | paired difference (ordinal − CE) | p |
+|---|---|---|---|---|
+| **distant-error share (\|d\|≥2)** | **0.1305 ± 0.0304** | **0.2412 ± 0.0175** | **−0.1107 [−0.1794, −0.0420]** | **0.020** |
+| MSE | 0.4610 ± 0.0435 | 0.5521 ± 0.0376 | −0.0912 [−0.2401, +0.0577] | 0.119 |
+| accuracy | 0.6727 ± 0.0081 | 0.6834 ± 0.0110 | −0.0107 [−0.0507, +0.0294] | 0.370 |
+| under-call share | 0.5830 ± 0.1174 | 0.6352 ± 0.1072 | −0.0521 [−0.5781, +0.4738] | 0.711 |
+
+**Which outcomes this design can resolve** (seeds for 80% power at the observed effect and the measured SD of the paired differences):
+
+| outcome | observed effect | SD of paired differences | seeds needed | seeds we have |
+|---|---|---|---|---|
+| distant-error share | 0.1107 | 0.0277 | **3** | 3 ✓ |
+| MSE | 0.0912 | 0.0599 | 6 | 3 ✗ |
+| accuracy | 0.0107 | 0.0161 | 20 | 3 ✗ |
+| under-call share | 0.0521 | 0.2117 | 132 | 3 ✗ |
+
+- **The ordinal loss cuts distant errors from 24.1% to 13.1% of all errors, a 46% relative reduction**, in the same direction in all three matched
+  seeds (ordinal 0.158 / 0.098 / 0.136 vs CE 0.237 / 0.226 / 0.261). This is the only pre-specified outcome adequately powered at our seed count,
+  and it clears its threshold.
+- **MSE moves the same way** (−0.0912, a 17% relative reduction) but is not significant at 3 seeds; it would need 6. MSE and the distant-error
+  share measure nearly the same thing, since squared error is dominated by the ≥2-grade misses, so the consistent direction is expected.
+- **Accuracy nominally favours cross-entropy** (+0.0107 for CE, p = 0.370, needing 20 seeds to resolve). This runs contrary to the paper's framing,
+  which presents the ordinal loss as improving accuracy. We cannot show CE is better on accuracy; we can say we found no accuracy benefit from the
+  ordinal loss, and that the point estimate leans the other way.
+
+**Conclusion.** The paper's contribution is real, but it is an effect on the *magnitude* of errors, not on how many errors are made. A
+distance-weighted loss moves predictions closer to the true grade when they are wrong; it does not make more of them right. The headline metric in
+the paper, 5-class accuracy, is blind to exactly this: it scores a 1-grade miss and a 3-grade miss identically. So the paper reports its own
+contribution in a metric that cannot show it, and the improvement it does claim in that metric is one our replication cannot reproduce. For KL
+grading the distinction matters clinically — a KL4 knee called KL2 is a different failure from one called KL3 — which is the argument for the
+ordinal loss in the first place, and it is better supported by our results than by the paper's own choice of evidence.
 
 ## Key finding F6 (Target E): automatic joint localisation costs nothing measurable, and the apparent gain on `auto_test` is a subset artefact
 

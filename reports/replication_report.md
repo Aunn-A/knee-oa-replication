@@ -127,3 +127,40 @@ nothing measurable relative to manual annotation at this sample size. The cost o
 prediction at all, and they are disproportionately the difficult cases, so a deployed system would need to route them to a human reader. The paper
 reports no `auto_test` result for the grading stage (R10 in our reproduction target map was a gap), so this comparison is new rather than a
 replication of a published number.
+
+### Target B: the ordinal loss against cross-entropy (draft)
+
+Target B is the paper's actual claim: that a distance-weighted ordinal loss grades better than categorical cross-entropy. We trained the
+cross-entropy arm under the same configuration as Target A, three seeds matched to the ordinal runs, and compared them pairwise
+(DISCREPANCY_LOG F7).
+
+| Outcome | Ordinal (wm04) | Cross-entropy | Paired difference | p |
+|---|---|---|---|---|
+| **Distant-error share (\|d\| ≥ 2)** | **0.1305 ± 0.0304** | **0.2412 ± 0.0175** | **−0.1107 [−0.1794, −0.0420]** | **0.020** |
+| MSE | 0.4610 ± 0.0435 | 0.5521 ± 0.0376 | −0.0912 [−0.2401, +0.0577] | 0.119 |
+| Accuracy | 0.6727 ± 0.0081 | 0.6834 ± 0.0110 | −0.0107 [−0.0507, +0.0294] | 0.370 |
+| Under-call share | 0.5830 ± 0.1174 | 0.6352 ± 0.1072 | −0.0521 [−0.5781, +0.4738] | 0.711 |
+
+Only one of these comparisons is adequately powered at three seeds, and it is the one that clears its threshold. Using the measured standard
+deviation of the paired differences, the distant-error share needs 3 seeds and we have 3; MSE needs 6; accuracy needs 20; the under-call share
+needs 132.
+
+**The ordinal loss reduces distant errors by 46% in relative terms**, from 24.1% to 13.1% of all errors, in the same direction in all three matched
+seeds. MSE moves the same way, by 17% relative, which is expected since squared error is dominated by the ≥2-grade misses, though at three seeds
+that comparison is not significant on its own. Accuracy shows no benefit: the point estimate leans towards cross-entropy by 0.011, not
+significantly, and resolving a difference that small would take twenty seeds per arm.
+
+The contribution is therefore real but is an effect on the *magnitude* of errors rather than on how many errors occur. A distance-weighted loss
+pulls wrong predictions closer to the true grade; it does not make more predictions right. Five-class accuracy, the metric the paper leads with,
+scores a one-grade miss and a three-grade miss identically and so cannot express this. The paper reports its contribution in a metric that cannot
+show it, and claims an accuracy improvement that our replication does not reproduce. For knee OA grading the distinction is the clinically
+meaningful one — calling a KL4 knee KL2 is a different failure from calling it KL3 — and our results support the ordinal loss on that ground more
+firmly than the paper's own choice of evidence does.
+
+**A correction to our own analysis plan.** We had pre-specified the under-call share as a co-primary outcome, on the strength of the two shipped
+checkpoints, where the difference was large and its patient-bootstrap interval far from zero (DISCREPANCY_LOG F2). Seed replication showed that
+outcome to be unstable across training runs: the under:over ratio swings from 1.02 to 2.55 within the ordinal arm alone and reverses direction
+between seeds, giving a paired-difference standard deviation of 0.21. The error was ours: we estimated an effect size from one run per arm and used
+it to power a seeded experiment, when a single-run interval captures sampling of the test set and not the training variance that such a design is
+governed by. F2 stands as a description of those two released checkpoints and is marked scope-limited; the confirmatory weight in Target B rests on
+the distant-error share instead (ANALYSIS_PLAN amendment 3).

@@ -1,29 +1,24 @@
 # Handoff — Chen et al. 2019 replication
 
 Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLAN.md`, `DISCREPANCY_LOG.md`, `PORTING_NOTES.md`.
-Last updated 2026-09-20, after all six Stage 4 runs. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
+Last updated 2026-09-21, after Target B. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
 
 ## Current stage
-Stage 4 complete: **six training runs done, nothing running.** Target B (ordinal vs cross-entropy) is next, to start on a quiet machine.
+**Stage 4 complete. Targets A, B, C (partial), E done; nothing running.** 9 training runs total, all evaluated once on test.
 
-| run | matrix | seed | val peak (epoch) | test accuracy | MAE | MSE | QWK |
-|---|---|---|---|---|---|---|---|
-| `outputs/runs/e50a1c6e6461/0` | wm04 | 0 | 0.6610 (4) | 0.6636 [0.6395, 0.6884] | 0.3913 | 0.5048 | 0.8214 |
-| `outputs/runs/e50a1c6e6461/1` | wm04 | 1 | 0.6538 (8) | 0.6793 [0.6570, 0.7017] | 0.3527 | 0.4179 | 0.8449 |
-| `outputs/runs/e50a1c6e6461/2` | wm04 | 2 | 0.6574 (14) | 0.6751 [0.6504, 0.6987] | 0.3696 | 0.4601 | 0.8357 |
-| `outputs/runs/61715240c972/0` | wm02 | 0 | 0.6550 (7) | 0.6878 [0.6643, 0.7114] | 0.3623 | 0.4638 | 0.8394 |
-| `outputs/runs/61715240c972/1` | wm02 | 1 | 0.6743 (6) | 0.6866 [0.6612, 0.7101] | 0.3635 | 0.4662 | 0.8395 |
-| `outputs/runs/61715240c972/2` | wm02 | 2 | 0.6646 (7) | 0.6793 [0.6546, 0.7041] | 0.3841 | 0.5157 | 0.8226 |
+| arm | seeds | test accuracy | MAE | MSE | distant-error share |
+|---|---|---|---|---|---|
+| ordinal wm04 (`e50a1c6e6461`) | 0,1,2 | 0.6727 ± 0.0081 | 0.3712 ± 0.0194 | 0.4610 ± 0.0435 | 0.1305 ± 0.0304 |
+| ordinal wm02 (`61715240c972`) | 0,1,2 | 0.6846 ± 0.0046 | 0.3700 ± 0.0122 | 0.4819 ± 0.0293 | — |
+| cross-entropy (`7dd7e51fb5d2`) | 0,1,2 | 0.6834 ± 0.0110 | 0.3943 ± 0.0194 | 0.5521 ± 0.0376 | 0.2412 ± 0.0175 |
 
-- **wm04 (the paper's configuration): 0.6727 ± 0.0081.** wm02: 0.6846 ± 0.0046. Both inside the 0.64–0.72 gate; the paper's 0.697 is about
-  1.9 sigma above our wm04 mean and that gap is unexplained.
-- **F4 NOT SUPPORTED and withdrawn.** wm02 vs wm04 at 3 seeds: accuracy +0.0119 [−0.0148, +0.0386], p = 0.196; MAE, MSE, QWK null. The seed-0
-  claim came from one paired comparison whose CI omitted training variance. Separating the matrices would need ~29 seeds per arm.
-- **D6 resolved: pooled seed sigma = 0.0066 accuracy** (first measurement for this pipeline). Matches the power analysis's assumed 0.005–0.010.
-- **New F5:** that sigma exceeds the Chen→Yong margin on this benchmark (0.54 pts); none of the published papers report seed variance.
-- **Two incidents** (DISCREPANCY_LOG, Run incidents): wm02 seed 1 abandoned at epoch 6 after a runaway process forced a reboot, retrained from
-  scratch and reproduced its first 7 epochs exactly; wm02 seed 2 truncated at epoch 15/16 by a second reboot, evaluated on its epoch-7 selected
-  checkpoint. **The machine rebooted unexpectedly twice in two days — start long runs only when it is otherwise idle.**
+**Findings** (DISCREPANCY_LOG): F1 shipped checkpoint is not the published model · F2 **scope-limited** to the two shipped checkpoints ·
+F3 KL1 recall 0.18–0.21 · F4 **withdrawn** (wm02 vs wm04 not separable) · F5 seed sigma 0.0066 vs the published ladder ·
+F6 auto_test crops cost nothing, the apparent gain is subset selection · **F7 ordinal loss cuts distant errors 24.1% → 13.1%, p = 0.020,
+the only powered outcome; accuracy nominally favours CE.**
+
+**Two corrections recorded against my own work:** F4 (claimed from one seed per arm) and the under-call share as a primary outcome
+(ANALYSIS_PLAN amendment 3 — needs ~132 seeds, chosen from single checkpoints).
 
 ## Done
 - **Stage 0:** scaffold; authors' code pinned as submodule `external/GradingKneeOA` @ `dc19c24` (read-only).
@@ -40,26 +35,24 @@ Stage 4 complete: **six training runs done, nothing running.** Target B (ordinal
   - The paper's model is **not** the shipped VGG-19 (D4, case iii).
 
 ## Next
-0. **Target E is DONE** (evaluation only): all four checkpoints scored on auto_test (1,526 knees, 811 patients; 130 test knees absent per D12).
-   auto_test vs manual test accuracy: shipped wloss=1 0.7038 vs 0.6963 (+0.008); shipped wloss=0 0.6920 vs 0.6926 (-0.001);
-   our wm04 seed 0 0.6710 vs 0.6636 (+0.007); our wm02 seed 1 0.6868 vs 0.6866 (0.000). Tables `T1_targetE_*_eval_auto.csv`.
-   **No drop from automatic localisation** - see the write-up note still to be done.
-1. **Target B** (NOT started, queued; pre-specified primary comparison, ANALYSIS_PLAN amendment 1): ordinal wm04 vs cross-entropy, matched seeds, `--wloss 0` for the
-   CE arm. The wm04 arm above already supplies 3 seeds; only the CE arm needs running (3 runs, ~2.5 h each). Primary outcomes are the under-call
-   share and MSE, both adequately powered at 3–4 seeds at the measured sigma; accuracy stays descriptive and underpowered.
-2. Stage 5: `src/eval/bootstrap.py` (stratified patient-level), `src/report/compare_to_paper.py`, tables T1/T_comparison.
-3. Optional: 2 more seeds per arm to firm up sigma; Target E (auto_test, 1,526 knees, D12); Target F (Grad-CAM).
+1. **Report writing.** `reports/replication_report.md` has draft sections for: released vs published checkpoints, directional bias, per-class
+   recall, the six-run Target A/C table with the F4 retraction, variance vs the benchmark, Target E, Target B. Still needed: IMRaD framing,
+   abstract, methods, the comparison table against the paper's numbers (`src/report/compare_to_paper.py`, still a stub), and DISCREPANCY_LOG as
+   an appendix.
+2. Optional experiments, all cheap: Target F (Grad-CAM, `src/eval/gradcam.py` stub), calibration (`src/eval/calibration.py` stub),
+   stratified bootstrap (`src/eval/bootstrap.py` stub).
+3. Optional runs, ~2.5 h each: more seeds to tighten sigma; wm01/wm03 and Target D are **dropped by ANALYSIS_PLAN amendment 2**.
 
 ## Exact next prompt
 ```
-Read HANDOFF.md and CLAUDE.md. Nothing should be running. Start Target B: the cross-entropy arm,
-3 seeds, matched to the existing wm04 runs. For each seed 0,1,2 run and then evaluate once on test:
-  ./scripts_run_seed.sh needs --wloss 0 (no --matrix); add a wloss0 mode to it or call src.train.train
-  directly with --wloss 0 --seed N --num_epoch 16 --batch_size 24 --device mps.
-Report each seed as it finishes and commit after each. Then the paired ordinal-vs-CE comparison on the
-pre-specified primary outcomes (under-call share, MSE, alpha 0.025 each), accuracy descriptively with
-the underpowered statement, and per-class recall including KL1. Update F2 with our own runs: the shipped
-checkpoints showed CE under-calling 2:1 while the ordinal loss was symmetric - does that hold in ours?
+Read HANDOFF.md and CLAUDE.md. No training needed. Write reports/replication_report.md up as a
+complete IMRaD report from the draft sections already there plus DISCREPANCY_LOG F1-F7: abstract,
+methods (data, split audit, port, training config, statistics), results in the order A/C, B, E, and a
+discussion that states plainly where we match the paper (accuracy range, auto_test viability), where we
+do not (0.697 outside our CI; no accuracy benefit from the ordinal loss), and what the release does not
+let anyone verify (F1). Implement src/report/compare_to_paper.py to emit T_comparison.csv with
+paper_value, our_mean, our_sd, our_95CI, difference, paper_inside_our_CI and evidence_tier. Include
+DISCREPANCY_LOG as an appendix and list Target D and wm01/wm03 as stated omissions (amendment 2).
 ```
 
 ## Discrepancy items (DISCREPANCY_LOG.md)

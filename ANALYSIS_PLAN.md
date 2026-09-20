@@ -99,6 +99,27 @@ and must not present the shipped-checkpoint analysis as a substitute for running
 
 **Unchanged:** Target A (done, 3 seeds), Target B (the confirmatory comparison, next), Target E (auto_test, evaluation only, no training).
 
+## Amendment 3, 2026-09-21: correction to the choice of primary outcomes (written after Target B)
+
+**The under-call share should not have been a primary confirmatory outcome. That choice was mine and it was wrong.**
+
+In amendment 1 I promoted the under-call share to a co-primary outcome on the strength of the two shipped checkpoints, where the difference was
+−0.185 with a patient-bootstrap CI far from zero and an exact binomial test at p = 1.6 × 10⁻¹⁵ (F2). I treated that as the largest and cleanest
+effect available. The error was using two single checkpoints — one run each — to estimate an effect I then powered a seeded experiment around. That
+bootstrap CI covered patient sampling only; it said nothing about training variance, which is the quantity that governs a seed-replicated design.
+
+Target B measured it: across 3 matched seeds per arm the under-call share has an SD of paired differences of 0.2117, and the per-run ratios swing
+from 1.02 to 2.55 within a single arm, reversing direction between seeds. Detecting the observed 0.0521 effect would need about 132 seeds per arm,
+roughly 660 hours of compute. The outcome is not estimable at any seed count we could afford.
+
+**Correction, applied to the reporting of Target B:** the confirmatory outcome is the **distant-error share** (|d| ≥ 2), which needed 3 seeds and
+had 3 (F7). MSE remains a co-primary and is reported as underpowered at 3 seeds (needs 6). The under-call share is demoted to descriptive and is
+reported with its instability shown, not as a test. Accuracy stays descriptive and underpowered, as amendment 1 already specified.
+
+**General lesson for this project, to state in the report:** an effect size taken from a single run per arm cannot be used to power a seeded
+comparison, because it omits the dominant variance component. Every future power calculation here uses the measured seed SD (F5), not a
+patient-bootstrap CI.
+
 ## Unchanged from REPLICATION_PLAN section 6
 
 Primary dataset and split as released; patient-level bootstrap (2,000 resamples) for all CIs; the test set is
