@@ -12,7 +12,8 @@ This repository reproduces that grading stage from the authors' released code an
 (three seeds each for the ordinal loss under two weight matrices, and for cross-entropy), plus evaluations of the two
 checkpoints the authors ship.
 
-**Read first:** [`reports/replication_report.md`](reports/replication_report.md) — the full IMRaD report.
+**Read first:** [`reports/replication_report.md`](reports/replication_report.md) — the manuscript (journal form; the
+only report in this repository, with its six figures in `outputs/figures/manuscript/`).
 **Every discrepancy and finding:** [`DISCREPANCY_LOG.md`](DISCREPANCY_LOG.md) — D1–D13 and F1–F9, with evidence tiers.
 **Every deviation from the authors' code:** [`PORTING_NOTES.md`](PORTING_NOTES.md) — P1–P23, original line and replacement.
 
@@ -38,8 +39,9 @@ checkpoints the authors ship.
    ones. (report §3.5–3.6, F3, F6)
 
 Two of our own intermediate findings were **withdrawn (F4)** or **demoted (the under-call share)** by further
-evidence; both are reported in Results rather than quietly dropped, and a post-hoc verification pass on the report
-itself (§2.7) found and fixed three factual errors and five overclaims.
+evidence; both are reported in Results rather than quietly dropped. Two verification passes on the manuscript itself
+(§2.7) found and fixed three factual errors and five overclaims, then four further sites where a corrected number had
+survived in text that restated it.
 
 ## Reproducing from scratch
 
@@ -108,7 +110,9 @@ regenerate them with `make checkpoints` for the shipped models, or by retraining
 | `src/train/` | training loop, LR schedule, compute benchmark |
 | `src/eval/` | evaluation, metrics, error structure, calibration, Grad-CAM, power analysis |
 | `src/report/compare_to_paper.py` | `T_comparison.csv` |
-| `outputs/tables/`, `outputs/figures/` | all results (50 files, committed) |
+| `src/report/make_figures.py` | manuscript figures 1–6 |
+| `outputs/tables/`, `outputs/figures/` | all results, committed |
+| `outputs/figures/manuscript/` | the six manuscript figures (`src/report/make_figures.py`) |
 | `outputs/runs/` | per-run logs, configs, environments and predictions (checkpoints excluded) |
 | `external/GradingKneeOA` | the authors' code, pinned submodule, never modified |
 | `tests/` | 58 tests, including a hand-computed check of the ordinal loss |
@@ -122,6 +126,18 @@ figures are produced by the scripts that compute them.
 Reproduced: the grading stage (Targets A, B, E, F; Target C partially). **Not attempted:** the YOLOv2 joint-detection
 stage, the architecture comparison (Target D), the wm01/wm03 weight matrices, and external validation on MOST, which
 is absent from the release. Each omission, and why, is in report §2.2 and `ANALYSIS_PLAN.md` amendment 2.
+
+## Open items before submission
+
+Two claims in the manuscript still need a primary citation:
+
+1. **KL1 has the lowest inter-reader agreement of the five grades** (§1.1, §3.6, §4.3). Stated as background and used
+   to argue that part of the KL1 failure is label noise rather than model error. Needs a reliability study.
+2. **The DenseNet-161 ordinal-regression result of 70.23%** (§1.2, §3.4, Figure 1). Currently taken from the
+   OsteoHRNet comparison table rather than from the paper that reported it; that paper needs to be identified and
+   cited directly, and the figure confirmed against it.
+
+Reference 8 (OsteoHRNet) also needs its author list and publication status verified.
 
 The authors' code is MIT-licensed and their dataset is public; this replication is independent and unaffiliated.
 Nothing here evaluates clinical utility.

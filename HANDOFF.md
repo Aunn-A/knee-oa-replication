@@ -1,7 +1,7 @@
 # Handoff — Chen et al. 2019 replication
 
 Read first: `CLAUDE.md` (ground rules), then this file. Detail: `REPLICATION_PLAN.md`, `DISCREPANCY_LOG.md`, `PORTING_NOTES.md`.
-Last updated 2026-09-21, after the report. Remote: https://github.com/Aunn-A/knee-oa-replication (private).
+Last updated 2026-09-21, after the manuscript (v1.1). Remote: https://github.com/Aunn-A/knee-oa-replication (private).
 
 ## Current stage
 **Stage 4 complete. Targets A, B, C (partial), E done; nothing running.** 9 training runs total, all evaluated once on test.
@@ -35,21 +35,26 @@ the only powered outcome; accuracy nominally favours CE.**
   - The paper's model is **not** the shipped VGG-19 (D4, case iii).
 
 ## Next
-The report is written: `reports/replication_report.md` (430 lines, IMRaD, 16 tables/figures cited) and
-`src/report/compare_to_paper.py` -> `outputs/tables/T_comparison.csv`. Remaining work is optional polish:
-1. Have someone read the report cold and check every cited table resolves.
-2. Optional: more seeds (each ~2.5 h) would move MSE from underpowered (needs 6) to decided; 20 seeds would settle
-   the accuracy comparison; Target D and wm01/wm03 stay dropped (amendment 2).
-3. Optional: `src/eval/bootstrap.py` (stratified patient-level) is still a stub; the analyses use unstratified
-   patient bootstraps, which is what the tables say.
-4. Figures for the report body (currently the figures exist as PNGs but the report cites them by filename only).
+The manuscript is complete: `reports/replication_report.md` (journal form, ~500 lines, verified computationally —
+32 claims checked against source tables, 0 mismatches) plus six figures in `outputs/figures/manuscript/` from
+`src/report/make_figures.py`. The earlier draft was retired at v1.1; only one report exists now.
+
+**Before submission:**
+1. **Two citation gaps** (also listed in README): the KL1 inter-reader-agreement claim (§1.1, §3.6, §4.3) needs a
+   primary reliability study; the DenseNet-161 70.23% figure (§1.2, §3.4, Figure 1) is cited via the OsteoHRNet
+   comparison table and needs its primary source. Reference 8's author list and publication status need checking.
+2. Optional: more seeds would move MSE from underpowered (needs 6) to decided; 20 seeds would settle the accuracy
+   comparison. Target D and wm01/wm03 stay dropped (amendment 2).
+3. Optional: `src/eval/bootstrap.py`, `src/report/figures.py` and `src/report/tables.py` are still empty
+   placeholders; bootstrapping is implemented inline in the eval scripts and figures by the scripts that compute them.
 
 ## Exact next prompt
 ```
-Read HANDOFF.md, reports/replication_report.md and CLAUDE.md. No training. Review the report as a hostile
-reader: check every quantitative claim against the table it cites, flag any claim that overstates what the
-design can support, and confirm the F4 withdrawal and the under-call demotion are stated in Results rather
-than softened. Then fix what you find and commit.
+Read HANDOFF.md, reports/replication_report.md and CLAUDE.md. No training. Close the two citation gaps
+listed in the README's "Open items before submission": find and cite a primary reliability study for the
+KL1 inter-reader-agreement claim, and the primary source for the DenseNet-161 70.23% result, confirming
+the figure against it. Also verify reference 8's author list and publication status. If a claim cannot
+be sourced, weaken or remove it rather than leaving it uncited, and say which you did.
 ```
 
 ## Discrepancy items (DISCREPANCY_LOG.md)
