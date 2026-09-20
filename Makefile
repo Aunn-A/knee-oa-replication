@@ -50,6 +50,7 @@ analysis:
 
 report: analysis
 	$(PY) -m src.report.compare_to_paper
+	$(PY) -m src.report.make_figures        # Fig 6 needs data/interim (make data); others need only predictions
 
 train:
 	@test -n "$(MATRIX)" -a -n "$(SEED)" || (echo "usage: make train MATRIX={wm04|wm02|ce} SEED={0|1|2}"; exit 1)
