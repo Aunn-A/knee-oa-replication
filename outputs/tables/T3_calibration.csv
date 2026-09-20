@@ -1,0 +1,111 @@
+model,family,metric,value,detail
+shipped_wloss1,ordinal (matrix unknown),temperature,1.056949,fitted on validation only
+shipped_wloss1,ordinal (matrix unknown),ece,0.058239,15 equal-width bins
+shipped_wloss1,ordinal (matrix unknown),ece_temp_scaled,0.059401,
+shipped_wloss1,ordinal (matrix unknown),mce,0.176027,bins with n>=10
+shipped_wloss1,ordinal (matrix unknown),mce_temp_scaled,0.164960,
+shipped_wloss1,ordinal (matrix unknown),mean_confidence_minus_accuracy,0.006473,positive = overconfident
+shipped_wloss1,ordinal (matrix unknown),mean_confidence_minus_accuracy_temp_scaled,-0.009087,
+shipped_wloss1,ordinal (matrix unknown),test_accuracy,0.696256,unchanged by temperature scaling
+shipped_wloss1,ordinal (matrix unknown),val_nll,0.930734,
+shipped_wloss1,ordinal (matrix unknown),val_nll_temp_scaled,0.929650,
+shipped_wloss0,cross-entropy,temperature,1.169376,fitted on validation only
+shipped_wloss0,cross-entropy,ece,0.030153,15 equal-width bins
+shipped_wloss0,cross-entropy,ece_temp_scaled,0.023445,
+shipped_wloss0,cross-entropy,mce,0.083384,bins with n>=10
+shipped_wloss0,cross-entropy,mce_temp_scaled,0.070616,
+shipped_wloss0,cross-entropy,mean_confidence_minus_accuracy,0.020291,positive = overconfident
+shipped_wloss0,cross-entropy,mean_confidence_minus_accuracy_temp_scaled,-0.015093,
+shipped_wloss0,cross-entropy,test_accuracy,0.692633,unchanged by temperature scaling
+shipped_wloss0,cross-entropy,val_nll,0.793095,
+shipped_wloss0,cross-entropy,val_nll_temp_scaled,0.786498,
+wm04_seed0,ordinal wm04,temperature,0.642094,fitted on validation only
+wm04_seed0,ordinal wm04,ece,0.107806,15 equal-width bins
+wm04_seed0,ordinal wm04,ece_temp_scaled,0.041719,
+wm04_seed0,ordinal wm04,mce,0.208080,bins with n>=10
+wm04_seed0,ordinal wm04,mce_temp_scaled,0.147942,
+wm04_seed0,ordinal wm04,mean_confidence_minus_accuracy,-0.107806,positive = overconfident
+wm04_seed0,ordinal wm04,mean_confidence_minus_accuracy_temp_scaled,0.018254,
+wm04_seed0,ordinal wm04,test_accuracy,0.663647,unchanged by temperature scaling
+wm04_seed0,ordinal wm04,val_nll,0.938079,
+wm04_seed0,ordinal wm04,val_nll_temp_scaled,0.879573,
+wm04_seed1,ordinal wm04,temperature,0.960220,fitted on validation only
+wm04_seed1,ordinal wm04,ece,0.048317,15 equal-width bins
+wm04_seed1,ordinal wm04,ece_temp_scaled,0.053415,
+wm04_seed1,ordinal wm04,mce,0.217843,bins with n>=10
+wm04_seed1,ordinal wm04,mce_temp_scaled,0.133890,
+wm04_seed1,ordinal wm04,mean_confidence_minus_accuracy,-0.015941,positive = overconfident
+wm04_seed1,ordinal wm04,mean_confidence_minus_accuracy_temp_scaled,-0.004895,
+wm04_seed1,ordinal wm04,test_accuracy,0.679348,unchanged by temperature scaling
+wm04_seed1,ordinal wm04,val_nll,0.921496,
+wm04_seed1,ordinal wm04,val_nll_temp_scaled,0.920947,
+wm04_seed2,ordinal wm04,temperature,1.367131,fitted on validation only
+wm04_seed2,ordinal wm04,ece,0.073523,15 equal-width bins
+wm04_seed2,ordinal wm04,ece_temp_scaled,0.048741,
+wm04_seed2,ordinal wm04,mce,0.140305,bins with n>=10
+wm04_seed2,ordinal wm04,mce_temp_scaled,0.112757,
+wm04_seed2,ordinal wm04,mean_confidence_minus_accuracy,0.069588,positive = overconfident
+wm04_seed2,ordinal wm04,mean_confidence_minus_accuracy_temp_scaled,-0.014766,
+wm04_seed2,ordinal wm04,test_accuracy,0.675121,unchanged by temperature scaling
+wm04_seed2,ordinal wm04,val_nll,1.016862,
+wm04_seed2,ordinal wm04,val_nll_temp_scaled,0.980338,
+wm02_seed0,ordinal wm02,temperature,0.787099,fitted on validation only
+wm02_seed0,ordinal wm02,ece,0.064502,15 equal-width bins
+wm02_seed0,ordinal wm02,ece_temp_scaled,0.036760,
+wm02_seed0,ordinal wm02,mce,0.103768,bins with n>=10
+wm02_seed0,ordinal wm02,mce_temp_scaled,0.090802,
+wm02_seed0,ordinal wm02,mean_confidence_minus_accuracy,-0.064451,positive = overconfident
+wm02_seed0,ordinal wm02,mean_confidence_minus_accuracy_temp_scaled,0.006906,
+wm02_seed0,ordinal wm02,test_accuracy,0.687802,unchanged by temperature scaling
+wm02_seed0,ordinal wm02,val_nll,0.892625,
+wm02_seed0,ordinal wm02,val_nll_temp_scaled,0.873250,
+wm02_seed1,ordinal wm02,temperature,0.837890,fitted on validation only
+wm02_seed1,ordinal wm02,ece,0.065498,15 equal-width bins
+wm02_seed1,ordinal wm02,ece_temp_scaled,0.065971,
+wm02_seed1,ordinal wm02,mce,0.152990,bins with n>=10
+wm02_seed1,ordinal wm02,mce_temp_scaled,0.112825,
+wm02_seed1,ordinal wm02,mean_confidence_minus_accuracy,-0.036907,positive = overconfident
+wm02_seed1,ordinal wm02,mean_confidence_minus_accuracy_temp_scaled,0.010155,
+wm02_seed1,ordinal wm02,test_accuracy,0.686594,unchanged by temperature scaling
+wm02_seed1,ordinal wm02,val_nll,0.882507,
+wm02_seed1,ordinal wm02,val_nll_temp_scaled,0.872774,
+wm02_seed2,ordinal wm02,temperature,1.091535,fitted on validation only
+wm02_seed2,ordinal wm02,ece,0.056978,15 equal-width bins
+wm02_seed2,ordinal wm02,ece_temp_scaled,0.048106,
+wm02_seed2,ordinal wm02,mce,0.081127,bins with n>=10
+wm02_seed2,ordinal wm02,mce_temp_scaled,0.072502,
+wm02_seed2,ordinal wm02,mean_confidence_minus_accuracy,0.027991,positive = overconfident
+wm02_seed2,ordinal wm02,mean_confidence_minus_accuracy_temp_scaled,0.004195,
+wm02_seed2,ordinal wm02,test_accuracy,0.679348,unchanged by temperature scaling
+wm02_seed2,ordinal wm02,val_nll,0.893351,
+wm02_seed2,ordinal wm02,val_nll_temp_scaled,0.890471,
+ce_seed0,cross-entropy,temperature,1.232218,fitted on validation only
+ce_seed0,cross-entropy,ece,0.040221,15 equal-width bins
+ce_seed0,cross-entropy,ece_temp_scaled,0.027025,
+ce_seed0,cross-entropy,mce,0.078284,bins with n>=10
+ce_seed0,cross-entropy,mce_temp_scaled,0.051234,
+ce_seed0,cross-entropy,mean_confidence_minus_accuracy,0.035531,positive = overconfident
+ce_seed0,cross-entropy,mean_confidence_minus_accuracy_temp_scaled,-0.014501,
+ce_seed0,cross-entropy,test_accuracy,0.691425,unchanged by temperature scaling
+ce_seed0,cross-entropy,val_nll,0.819407,
+ce_seed0,cross-entropy,val_nll_temp_scaled,0.806792,
+ce_seed1,cross-entropy,temperature,1.272789,fitted on validation only
+ce_seed1,cross-entropy,ece,0.070203,15 equal-width bins
+ce_seed1,cross-entropy,ece_temp_scaled,0.030825,
+ce_seed1,cross-entropy,mce,0.209914,bins with n>=10
+ce_seed1,cross-entropy,mce_temp_scaled,0.070726,
+ce_seed1,cross-entropy,mean_confidence_minus_accuracy,0.052850,positive = overconfident
+ce_seed1,cross-entropy,mean_confidence_minus_accuracy_temp_scaled,-0.003489,
+ce_seed1,cross-entropy,test_accuracy,0.687802,unchanged by temperature scaling
+ce_seed1,cross-entropy,val_nll,0.821966,
+ce_seed1,cross-entropy,val_nll_temp_scaled,0.803854,
+ce_seed2,cross-entropy,temperature,1.329870,fitted on validation only
+ce_seed2,cross-entropy,ece,0.082364,15 equal-width bins
+ce_seed2,cross-entropy,ece_temp_scaled,0.037305,
+ce_seed2,cross-entropy,mce,0.136527,bins with n>=10
+ce_seed2,cross-entropy,mce_temp_scaled,0.117135,
+ce_seed2,cross-entropy,mean_confidence_minus_accuracy,0.078356,positive = overconfident
+ce_seed2,cross-entropy,mean_confidence_minus_accuracy_temp_scaled,0.010155,
+ce_seed2,cross-entropy,test_accuracy,0.670894,unchanged by temperature scaling
+ce_seed2,cross-entropy,val_nll,0.831127,
+ce_seed2,cross-entropy,val_nll_temp_scaled,0.805256,

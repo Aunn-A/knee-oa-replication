@@ -110,6 +110,62 @@ Evidence: `outputs/tables/T2_per_class_recall.csv` (`src/eval/error_structure.py
   Target A runs must report per-class recall alongside accuracy. This is a comment on what the metric hides, not evidence about clinical utility,
   which this project does not test.
 
+## Key finding F9 (Grad-CAM, qualitative): both losses attend to the joint space on KL1 cases, including when they misgrade them
+
+Evidence: `outputs/figures/F4_gradcam_kl1.png` (`src/eval/gradcam.py`). Grad-CAM on `features[35]`, the ReLU after VGG-19's last convolution
+(14×14 map), for one ordinal (wm04 seed 1) and one cross-entropy (seed 0) checkpoint, on 8 KL1 test knees sampled with a fixed seed: 4 the ordinal
+model graded correctly and 4 it misgraded. `[DATA]` for the maps; the reading below is qualitative.
+
+- In both models the activation sits **on the joint space** — along the tibial plateau and the medial and lateral joint margins — which is where
+  KL1's doubtful narrowing and possible osteophytes would be read. Neither model is attending to borders, corners or obvious artefacts.
+- The **ordinal** maps are broader, often covering both compartments and extending onto the femoral condyles; the **cross-entropy** maps are more
+  focal, typically one bright region on a single compartment margin.
+- On the **misgraded** cases both models still activate on the joint line. The failures do not look like attention landing somewhere irrelevant;
+  they look like the same region being read differently.
+- The 8 cases were chosen by the ordinal model's correctness, so the "correctly graded" label applies to the top row only. The cross-entropy model
+  misgraded all 8, which is consistent with its lower KL1 recall (F3) but is not evidence for it, since the sample was not drawn to test that.
+
+**This is qualitative and nothing here is measured.** There are no joint-space segmentations in the release, so there is no region to compute an
+overlap against, and no statistic is reported or tested. Eight cases from one seed of each arm; a different sample could look different. It is
+offered as illustration of where the networks look, not as evidence about why KL1 fails. Quantifying it would need joint-space annotations that the
+dataset does not provide.
+
+## Key finding F8 (calibration): the ordinal loss is not a proper scoring rule, and its probabilities behave accordingly — but only after temperature scaling is the difference visible
+
+Evidence: `outputs/tables/T3_calibration.csv`, `outputs/figures/F3_reliability.png` (`src/eval/calibration.py`). 11 models: our 9 runs plus the two
+shipped checkpoints. Temperature fitted on the **validation fold only**, never on test. `[DATA]`; `[INF]` for the mechanism.
+
+**Prediction, stated before the numbers.** The authors' loss is `sum_i sum_j (p_ij * w_ij)^2 / B` (`loss_util.py:54`): softmax probabilities times
+distance weights, squared and summed, with no log term and no term rewarding the mass placed on the true class. It is **not a proper scoring rule**
+— its minimiser is not the true conditional distribution — so its softmax outputs have no reason to behave like probabilities. Cross-entropy is
+proper. The prediction was that the ordinal models would be worse calibrated, and that fitting one temperature would narrow the gap.
+
+| family | n | ECE (raw) | ECE after temperature scaling | fitted T |
+|---|---|---|---|---|
+| ordinal wm04 | 3 | 0.0765 ± 0.0299 | 0.0480 | 0.99 |
+| ordinal wm02 | 3 | 0.0623 ± 0.0047 | 0.0503 | 0.91 |
+| cross-entropy (ours) | 3 | 0.0643 ± 0.0217 | 0.0317 | 1.28 |
+| shipped wloss=1 / wloss=0 | 1 / 1 | 0.0582 / 0.0302 | 0.0594 / 0.0234 | 1.06 / 1.17 |
+
+**Raw ECE does not separate the arms.** Ordinal (6 runs) 0.0694 ± 0.0206 vs cross-entropy (3 runs) 0.0643 ± 0.0217, difference +0.0052, p = 0.737;
+paired by matched seed the difference is +0.0123, p = 0.703, with the sign reversing across seeds (+0.068, −0.022, −0.009). **The prediction is not
+supported on raw ECE.**
+
+**After temperature scaling it does.** Ordinal 0.0491 ± 0.0101 vs cross-entropy 0.0317 ± 0.0052, difference +0.0174, p = 0.029. Cross-entropy
+models lose about half their calibration error to a single scalar; the ordinal models keep most of theirs. That is the signature the mechanism
+predicts: temperature scaling fixes uniform over- or under-confidence, and what remains is misfit that one parameter cannot repair.
+
+**The direction of miscalibration differs too.** All three cross-entropy runs are **over**-confident (mean confidence minus accuracy +0.036, +0.053,
++0.078) and all fit T > 1 (1.23, 1.27, 1.33), the familiar pattern for modern networks. The ordinal runs scatter in both directions (−0.108 to
++0.070) with temperatures from 0.64 to 1.37, i.e. some are under-confident — unusual, and consistent with a loss that shrinks probability mass on
+distant classes without any term anchoring the mass on the true one.
+
+**Reading.** The improper-scoring-rule argument is sound in principle and is supported by the post-scaling comparison and by the erratic
+temperatures, but not by raw ECE, which is where a reader would look first. At 3 seeds per arm, with raw ECE SDs around 0.02, this comparison is
+underpowered; the post-scaling result rests on 6 runs against 3 and a p just under 0.05, so it should be treated as suggestive. The practical point
+stands either way: if these grades were to be used with a confidence threshold, the ordinal model's outputs would need calibrating, and one
+temperature would not be enough.
+
 ## Key finding F7 (Target B): the ordinal loss works, but on error magnitude rather than accuracy
 
 Evidence: 6 runs, 3 matched seeds per arm — ordinal wm04 `outputs/runs/e50a1c6e6461/{0,1,2}` and cross-entropy
